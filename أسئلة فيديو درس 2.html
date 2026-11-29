@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مغامرة الحقوق والواجبات الرقمية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;color:#26334d;background:linear-gradient(135deg,#eaf4ff,#fff3ed,#f1f8e9)}
+.wrap{max-width:850px;margin:auto;padding:18px}header{background:linear-gradient(120deg,#233b70,#557de4);color:white;padding:25px;border-radius:24px}
+h1{font-size:clamp(25px,4vw,36px)}header p{line-height:1.9}.pill,.stat{display:inline-block;background:#ffffff24;padding:8px 12px;border-radius:20px;margin:4px}
+.card{background:#ffffffed;border:2px solid white;border-radius:22px;padding:22px;margin-top:17px;box-shadow:0 8px 24px #25385d12}
+.intro{text-align:center}.hero{font-size:55px}.intro p{line-height:2;color:#52617b}
+button{font-family:inherit;cursor:pointer}.primary{background:#4268d5;color:white;border:0;border-radius:13px;padding:13px 22px;font-weight:bold;font-size:16px;box-shadow:0 4px 0 #2e4da5}
+.secondary{background:#edf1fa;color:#29447d;border:0;border-radius:12px;padding:11px 16px;font-weight:bold}.primary:disabled{opacity:.45;cursor:not-allowed}
+.topline{display:flex;justify-content:space-between;color:#68758c;font-weight:bold;gap:10px;flex-wrap:wrap}
+.progress{height:12px;background:#e8edf6;border-radius:30px;overflow:hidden;margin:14px 0 20px}.bar{height:100%;width:0;background:linear-gradient(90deg,#21b58d,#ffd45c);transition:.3s}
+.scene{display:inline-block;background:#fff2d0;color:#875d08;padding:7px 12px;border-radius:30px;font-weight:bold;font-size:14px}
+.question{font-size:22px;line-height:1.9;margin:16px 0}.options{display:grid;gap:11px}
+.option{border:2px solid #e1e8f2;background:#f7f9fd;border-radius:14px;padding:14px 16px;text-align:right;font-size:17px;line-height:1.7;color:#26334d}
+.option:hover:not(:disabled){border-color:#7793e7;background:#f0f4ff}.option:disabled{cursor:default}.option.correct{background:#e5f7ed;border-color:#36a875;color:#126744}.option.wrong{background:#fff0ee;border-color:#df7770;color:#943c35}
+.feedback{display:none;padding:14px;border-radius:13px;margin-top:15px;line-height:1.9}.feedback.show{display:block}.feedback.good{background:#e5f7ed;color:#126744}.feedback.bad{background:#fff0ee;color:#943c35}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}.result{display:none;text-align:center}.trophy{font-size:65px}.score{font-size:48px;font-weight:bold;color:#d19316;margin:10px}
+.review{text-align:right;background:#f5f7fb;border-radius:13px;padding:13px;margin:10px 0;line-height:1.9}.hidden{display:none!important}footer{text-align:center;color:#738099;font-size:13px;padding:20px}
+@media(max-width:600px){.wrap{padding:10px}.card{padding:17px}.question{font-size:19px}.option{font-size:16px}}
+@media print{header,.quiz-card,.actions,footer{display:none!important}.result{display:block!important;box-shadow:none;border:0}}
+</style></head><body><div class="wrap">
+<header><span class="pill">🎬 نشاط تفاعلي • الصف الخامس الابتدائي</span><h1>مغامرة الحقوق والواجبات في العالم الرقمي</h1>
+<p>شاهدتَ مواقف أحمد وسارة؟ هيا نختبر فهمك! اقرأ كل سؤال واختر الإجابة الصحيحة، واجمع أكبر عدد من النجوم ⭐</p>
+<div><span class="stat">📝 8 أسئلة</span><span class="stat">🎯 اختيار من متعدد</span><span class="stat">⭐ نتيجة فورية</span></div></header>
+<section class="card intro" id="intro"><div class="hero">🧒🏻 👧🏻 💻</div><h2>هل أنت مستعد للتحدي؟</h2>
+<p>أسئلة مستوحاة من مواقف احترام حقوق أصحاب الصور، والتفاعل عبر الإنترنت، واحترام الخصوصية، والمشاركة الآمنة.</p>
+<button class="primary" onclick="startQuiz()">ابدأ التحدي 🚀</button></section>
+<section class="card quiz-card hidden" id="quiz"><div class="topline"><span id="counter">السؤال 1 من 8</span><span>⭐ نقاطك: <b id="scoreNow">0</b></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div><span class="scene" id="scene"></span><div class="question" id="question"></div>
+<div class="options" id="options"></div><div class="feedback" id="feedback"></div>
+<div class="actions"><button class="primary" id="next" disabled onclick="nextQuestion()">السؤال التالي ←</button><button class="secondary" onclick="restart()">إعادة النشاط</button></div></section>
+<section class="card result" id="result"><div class="trophy">🏆</div><h2>انتهت المغامرة يا بطل!</h2><div class="score" id="finalScore">0 / 8</div><h3 id="rating"></h3><p id="message"></p><h3>مراجعة إجاباتك</h3><div id="review"></div>
+<div class="actions" style="justify-content:center"><button class="primary" onclick="window.print()">🖨️ طباعة النتيجة</button><button class="secondary" onclick="restart()">العب مرة أخرى 🔄</button></div></section>
+<footer>💙 اعرف حقوقك، والتزم بواجباتك، واجعل الإنترنت مكانًا آمنًا ومفيدًا للجميع.</footer></div>
+<script>
+const questions=[
+{scene:"المشهد الأول: احترام حقوق الآخرين",q:"وجد أحمد صورة جميلة على الإنترنت وأراد استخدامها في مشروعه. ما التصرف الصحيح؟",a:["يستخدم الصورة دون الاهتمام بصاحبها","يحترم حقوق صاحب الصورة ويذكر مصدرها","يكتب اسمه على الصورة باعتباره صاحبها"],c:1,why:"من واجبنا احترام حقوق الآخرين عند استخدام الصور والمعلومات، وذكر مصدر الصورة."},
+{scene:"المشهد الأول: احترام حقوق الآخرين",q:"لماذا يجب على أحمد أن يذكر مصدر الصورة؟",a:["لأن ذلك يحترم حق صاحب الصورة","حتى تصبح الصورة ملكًا له","لأنه لا يجوز استخدام الإنترنت في المشروعات"],c:0,why:"ذكر المصدر طريقة لاحترام حقوق صاحب العمل أو الصورة."},
+{scene:"المشهد الثاني: التفاعل عبر الإنترنت",q:"قال أحمد إنه يحب التحدث مع أصدقائه ومشاركة المعلومات المفيدة. هذا يُعبّر عن...",a:["واجب عدم استخدام الإنترنت","حق التفاعل مع الآخرين عبر الإنترنت","حق نشر أي معلومات دون تفكير"],c:1,why:"التفاعل مع الآخرين ومشاركة المعلومات والحصول عليها عبر الإنترنت من الحقوق."},
+{scene:"المشهد الثاني: التفاعل عبر الإنترنت",q:"أيّ مما يلي مثال مناسب للتفاعل الإيجابي عبر الإنترنت؟",a:["تبادل معلومات مفيدة مع الأصدقاء","إرسال رسائل لإزعاج الآخرين","نشر معلومات غير صحيحة"],c:0,why:"التفاعل ومشاركة المعلومات بصورة مفيدة من الاستخدام الإيجابي للإنترنت."},
+{scene:"المشهد الثالث: احترام الخصوصية",q:"أراد أحمد مشاركة صورة صديقه. ماذا يجب أن يفعل أولًا؟",a:["ينشرها فورًا","يستأذن صديقه قبل مشاركة الصورة","يرسلها إلى جميع الأشخاص"],c:1,why:"احترام الخصوصية يعني عدم مشاركة صور الآخرين دون الحصول على إذنهم."},
+{scene:"المشهد الثالث: احترام الخصوصية",q:"أيّ تصرف يدل على احترام خصوصية الآخرين؟",a:["نشر صورهم دون علمهم","قراءة رسائلهم دون إذن","طلب الإذن قبل مشاركة صورهم"],c:2,why:"طلب الإذن قبل مشاركة صورة شخص آخر يحترم خصوصيته."},
+{scene:"المشهد الرابع: المشاركة الآمنة",q:"وجد أحمد رابطًا غريبًا على الإنترنت. ما التصرف الأكثر أمانًا؟",a:["يرسله إلى أصدقائه بسرعة","يتأكد أولًا أنه آمن ومفيد قبل مشاركته","يفتحه دون تفكير"],c:1,why:"يجب التأكد من أن الرابط آمن ومفيد قبل مشاركته مع الآخرين."},
+{scene:"المشهد الرابع: المشاركة الآمنة",q:"عندما يتأكد أحمد من أمان الرابط قبل إرساله، فإنه يطبق واجب...",a:["المشاركة الآمنة عبر الإنترنت","نشر كل ما يصله","تجاهل سلامة أصدقائه"],c:0,why:"الحرص على التشارك الآمن عبر الإنترنت من واجبات المستخدم المسؤول."}
+];
+let index=0,score=0,answered=false,history=[];const $=id=>document.getElementById(id);
+function startQuiz(){$("intro").classList.add("hidden");$("quiz").classList.remove("hidden");render();window.scrollTo({top:0,behavior:"smooth"})}
+function render(){const q=questions[index];answered=false;$("counter").textContent=`السؤال ${index+1} من ${questions.length}`;$("scoreNow").textContent=score;$("bar").style.width=(index/questions.length*100)+"%";$("scene").textContent=q.scene;$("question").textContent=q.q;$("options").innerHTML="";
+q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="option";b.textContent=["أ) ","ب) ","ج) "][i]+answer;b.onclick=()=>choose(i);$("options").appendChild(b)});
+$("feedback").className="feedback";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=index===questions.length-1?"اعرض نتيجتي 🏆":"السؤال التالي ←"}
+function choose(choice){if(answered)return;answered=true;const q=questions[index],correct=choice===q.c;if(correct)score++;history.push({question:q.q,chosen:q.a[choice],right:q.a[q.c],correct,why:q.why});
+[...$("options").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===choice&&!correct)b.classList.add("wrong")});
+$("scoreNow").textContent=score;$("feedback").className="feedback show "+(correct?"good":"bad");$("feedback").textContent=(correct?"أحسنت! إجابة صحيحة ⭐ ":"حاول أن تتذكر موقف الفيديو. ")+q.why;$("next").disabled=false}
+function nextQuestion(){if(!answered)return;if(index<questions.length-1){index++;render()}else showResult()}
+function showResult(){$("quiz").classList.add("hidden");$("result").style.display="block";$("finalScore").textContent=score+" / "+questions.length;
+$("rating").textContent=score===8?"🌟 رائع! خبير الحقوق والواجبات":score>=6?"👏 ممتاز! فهمت معظم المواقف":score>=4?"👍 جيد! واصل التدريب":"💪 حاول مرة أخرى وستنجح";
+$("message").textContent=score>=7?"أنت تعرف كيف تحترم الحقوق وتلتزم بالواجبات في العالم الرقمي.":"راجع مواقف أحمد وسارة، ثم أعد المحاولة لتتقن الحقوق والواجبات الرقمية.";
+$("review").innerHTML=history.map((r,i)=>`<div class="review"><strong>${i+1}. ${r.correct?"✅ إجابة صحيحة":"❌ إجابة غير صحيحة"}</strong><br>${r.question}<br>إجابتك: ${r.chosen}${r.correct?"":"<br>الإجابة الصحيحة: "+r.right}<br><small>${r.why}</small></div>`).join("");window.scrollTo({top:0,behavior:"smooth"})}
+function restart(){index=0;score=0;history=[];$("result").style.display="none";$("intro").classList.remove("hidden");$("quiz").classList.add("hidden");$("scoreNow").textContent="0";window.scrollTo({top:0,behavior:"smooth"})}
+</script></body></html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مغامرة المواطن الرقمي الصغير</title>
+<style>
+:root{--navy:#20345f;--blue:#3978e8;--teal:#16a6a1;--pink:#ff7b91;--yellow:#ffd45c;--cream:#fffaf0;--ink:#26324b;--green:#2eaa70;--red:#df5b65}
+*{box-sizing:border-box}body{margin:0;font-family:"Tahoma","Arial",sans-serif;background:linear-gradient(135deg,#e9f5ff,#fff0f3 55%,#fff8dc);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}.app{max-width:1100px;margin:auto;padding:18px}
+header{background:linear-gradient(115deg,#233b70,#3978e8);color:white;border-radius:26px;padding:24px 28px;position:relative;overflow:hidden;box-shadow:0 10px 24px #233b7028}
+header:after{content:"🌐";position:absolute;font-size:130px;left:25px;top:-22px;opacity:.18}
+.kicker{font-size:14px;background:#ffffff25;padding:7px 13px;border-radius:20px;display:inline-block}
+h1{font-size:clamp(25px,4vw,39px);margin:12px 0 6px}header p{margin:0;line-height:1.8;font-size:17px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.stat{background:#ffffff20;border:1px solid #ffffff35;border-radius:14px;padding:8px 14px;font-weight:bold}
+.progress-wrap{height:10px;background:#dce6f7;border-radius:20px;margin:18px 0 14px;overflow:hidden}.progress{height:100%;width:0;background:linear-gradient(90deg,#18b7a6,#ffd45c);transition:.35s}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{background:white;color:var(--navy);padding:11px 15px;border-radius:14px;font-weight:bold;box-shadow:0 3px 10px #233b7010}.tab.active{background:var(--yellow);color:#533d00;transform:translateY(-2px)}
+.panel{display:none;background:#ffffffdf;border:2px solid #fff;border-radius:24px;padding:clamp(17px,3vw,28px);box-shadow:0 10px 25px #31466b12;min-height:380px}.panel.active{display:block;animation:appear .3s ease}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{color:var(--navy);font-size:26px;margin:0 0 10px}.intro{line-height:1.9;color:#53617a;margin:0 0 20px}
+.hero-grid,.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hero-card{border-radius:20px;padding:20px;text-align:center;border:2px solid #f1d8cc;background:linear-gradient(145deg,#fff4e9,#ffe0dc)}.hero-card.rights{background:linear-gradient(145deg,#e7f4ff,#dceaff);border-color:#c6defb}
+.big-emoji{font-size:48px}.hero-card h3{font-size:22px;margin:8px 0}.hero-card p{line-height:1.8;margin:0}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}
+.item{background:#fff;border:2px solid #e2e9f4;border-radius:16px;padding:14px;line-height:1.7;font-weight:bold;display:flex;gap:10px;align-items:center}.item .num{background:#eaf1ff;color:#2c5db8;border-radius:10px;padding:5px 9px}
+.note{background:#fff5d8;border-right:5px solid var(--yellow);padding:13px 16px;border-radius:12px;line-height:1.8;margin:18px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary{background:var(--blue);color:white;padding:12px 20px;border-radius:13px;font-weight:bold;box-shadow:0 4px 0 #2456b3}.secondary{background:#edf2fb;color:var(--navy);padding:12px 18px;border-radius:13px;font-weight:bold}.primary:active{transform:translateY(3px);box-shadow:none}
+.sort-card{background:white;border:2px solid #e4eaf5;border-radius:16px;padding:14px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.sort-card p{margin:0;font-weight:bold;line-height:1.6}.choice{display:flex;gap:7px}.choice button{padding:9px 13px;border-radius:10px;background:#edf2fb;color:var(--navy);font-weight:bold}.choice button.selected{background:#d9f4e8;color:#137348;outline:2px solid #45b887}
+.feedback{padding:12px 14px;border-radius:12px;margin-top:14px;display:none;line-height:1.7;font-weight:bold}.feedback.show{display:block}.good{background:#e2f7ec;color:#176d45}.bad{background:#fff0e9;color:#9b4533}
+.scenario{background:linear-gradient(135deg,#fff4d5,#ffe7ed);border-radius:20px;padding:22px;text-align:center}.scenario .emoji{font-size:55px}.scenario h3{font-size:22px;margin:8px}.scenario p{font-size:18px;line-height:1.8}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.answer{background:white;border:2px solid #e1e7f2;border-radius:14px;padding:13px;font-weight:bold;line-height:1.6;color:var(--ink)}.answer:hover{border-color:var(--blue);background:#f4f8ff}.answer:disabled{cursor:default;opacity:.85}
+.quizbox{max-width:760px;margin:auto}.qtop{display:flex;justify-content:space-between;gap:10px;color:#64718a;font-weight:bold}.question{font-size:22px;line-height:1.8;margin:18px 0}.quiz-options{display:grid;gap:10px}.quiz-options button{text-align:right;background:#f5f7fc;border:2px solid #e4eaf4;border-radius:14px;padding:14px;font-weight:bold;color:var(--ink)}.quiz-options button:hover{border-color:var(--blue)}.quiz-options button.correct{background:#e1f7e9;border-color:#52bd83}.quiz-options button.wrong{background:#ffeded;border-color:#e77b7b}
+.certificate{display:none;text-align:center;border:7px double #e7b83f;border-radius:22px;padding:25px;background:#fffdf4;margin-top:18px}.certificate h3{font-size:29px;color:#986d00}.certificate .medal{font-size:65px}
+footer{text-align:center;color:#71809b;padding:20px 5px;font-size:13px}
+@media(max-width:650px){.hero-grid,.two-col,.items{grid-template-columns:1fr}.answers{grid-template-columns:1fr}header:after{font-size:90px;left:5px}.app{padding:11px}.panel{min-height:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <span class="kicker">🎮 نشاط تفاعلي للصف الخامس الابتدائي</span>
+  <h1>مغامرة المواطن الرقمي الصغير</h1>
+  <p>هل أنت مستعد لتكون مستخدمًا ذكيًا ومسؤولًا للإنترنت؟ هيا نكتشف حقوقنا وواجباتنا ونفوز بالتحديات!</p>
+  <div class="stats"><span class="stat">⭐ نقاطك: <b id="score">0</b></span><span class="stat">🏅 الشارات: <b id="stars">0</b></span><span class="stat">🧭 مهماتك: <b id="done">0</b>/4</span></div>
+</header>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<nav>
+ <button class="tab active" data-tab="start">🏠 البداية</button>
+ <button class="tab" data-tab="learn">📚 اكتشف الدرس</button>
+ <button class="tab" data-tab="sort">🧩 صنّف البطاقات</button>
+ <button class="tab" data-tab="situations">💡 مواقف ذكية</button>
+ <button class="tab" data-tab="quiz">🏆 التحدي النهائي</button>
+</nav>
+
+<section class="panel active" id="start">
+ <h2>أهلًا بك يا بطل! 👋</h2>
+ <p class="intro">في العالم الرقمي لدينا <b>حقوق</b> نستفيد منها، و<b>واجبات</b> علينا الالتزام بها. أكمل المهمات الأربع واجمع النقاط لتصبح بطل المواطن الرقمي.</p>
+ <div class="hero-grid">
+  <div class="hero-card rights"><div class="big-emoji">🛡️</div><h3>الحقوق</h3><p>هي الأشياء التي يحق لك الاستفادة منها عند استخدام الإنترنت.</p></div>
+  <div class="hero-card"><div class="big-emoji">🤝</div><h3>الواجبات</h3><p>هي التصرفات الجيدة التي يجب عليك القيام بها أثناء استخدام الإنترنت.</p></div>
+ </div>
+ <div class="note">🎯 <b>مهمتك:</b> تعرّف على الحقوق والواجبات، ثم صنّف البطاقات، وساعد أصدقاءك في المواقف الرقمية، وأجب عن الاختبار.</div>
+ <div class="actions"><button class="primary" onclick="go('learn')">ابدأ المغامرة 🚀</button></div>
+</section>
+
+<section class="panel" id="learn">
+ <h2>📚 اكتشف حقوقك وواجباتك</h2>
+ <p class="intro">اقرأ البطاقات جيدًا. تذكّر: الحقوق أشياء يمكنك الاستفادة منها، أما الواجبات فهي أفعال عليك الالتزام بها.</p>
+ <div class="two-col">
+  <div class="hero-card rights"><div class="big-emoji">🛡️</div><h3>حقوقك في العالم الرقمي</h3>
+   <div class="items">
+    <div class="item"><span class="num">1</span> الحماية ضد القرصنة.</div>
+    <div class="item"><span class="num">2</span> القدرة على التفاعل مع الآخرين عبر الإنترنت.</div>
+    <div class="item"><span class="num">3</span> مشاركة المعلومات والحصول عليها عبر الإنترنت.</div>
+    <div class="item"><span class="num">4</span> القدرة على استخدام الإنترنت عندما تحتاج إلى ذلك.</div>
+   </div>
+  </div>
+  <div class="hero-card"><div class="big-emoji">🤝</div><h3>واجباتك في العالم الرقمي</h3>
+   <div class="items">
+    <div class="item"><span class="num">1</span> احترام الخصوصية.</div>
+    <div class="item"><span class="num">2</span> احترام المصادر المتنوعة.</div>
+    <div class="item"><span class="num">3</span> إظهار سلوك إيجابي في التعامل مع الآخرين.</div>
+    <div class="item"><span class="num">4</span> الحرص على التشارك الآمن عبر الإنترنت.</div>
+   </div>
+  </div>
+ </div>
+ <div class="note">💬 تذكّر دائمًا: عندما تستخدم شبكة الإنترنت يجب أن تراعي الحقوق والواجبات أثناء استخدامك لها.</div>
+ <div class="actions"><button class="primary" onclick="complete('learn',10);go('sort')">فهمت! إلى لعبة التصنيف 🧩</button></div>
+</section>
+
+<section class="panel" id="sort">
+ <h2>🧩 لعبة: أين مكان البطاقة؟</h2>
+ <p class="intro">اقرأ كل بطاقة، ثم اختر هل هي <b>حق</b> أم <b>واجب</b>. حاول تصنيف جميع البطاقات بشكل صحيح!</p>
+ <div id="sortList"></div>
+ <div class="feedback" id="sortFeedback"></div>
+ <div class="actions"><button class="primary" onclick="checkSort()">تحقق من إجاباتي</button><button class="secondary" onclick="resetSort()">إعادة المحاولة</button></div>
+</section>
+
+<section class="panel" id="situations">
+ <h2>💡 مواقف من حياتنا الرقمية</h2>
+ <p class="intro">ساعد الأصدقاء في اختيار التصرف الصحيح. اقرأ الموقف ثم اضغط على الإجابة المناسبة.</p>
+ <div class="scenario">
+  <div class="emoji" id="sitEmoji">🔒</div>
+  <h3 id="sitTitle">الموقف الأول</h3>
+  <p id="sitText"></p>
+  <div class="answers" id="sitAnswers"></div>
+  <div class="feedback" id="sitFeedback"></div>
+  <div class="actions" style="justify-content:center"><button class="primary" id="nextSit" onclick="nextSituation()" disabled>الموقف التالي ←</button></div>
+ </div>
+</section>
+
+<section class="panel" id="quiz">
+ <h2>🏆 التحدي النهائي</h2>
+ <p class="intro">أجب عن الأسئلة الخمسة لتثبت أنك بطل العالم الرقمي!</p>
+ <div class="quizbox">
+  <div class="qtop"><span id="qCount">السؤال 1 من 5</span><span>⭐ <b id="quizPoints">0</b></span></div>
+  <div class="progress-wrap"><div class="progress" id="quizProgress"></div></div>
+  <div class="question" id="question"></div>
+  <div class="quiz-options" id="quizOptions"></div>
+  <div class="feedback" id="quizFeedback"></div>
+  <div class="actions"><button class="primary" id="nextQ" onclick="nextQuestion()" disabled>التالي</button></div>
+  <div class="certificate" id="certificate"><div class="medal">🏅</div><h3>شهادة بطل المواطن الرقمي</h3><p>أحسنت! لقد أنهيت التحدي النهائي.</p><p>نتيجتك: <b id="finalScore"></b> من 5</p><p id="finalMessage"></p><button class="primary" onclick="window.print()">🖨️ اطبع شهادتي</button></div>
+ </div>
+</section>
+<footer>تعلم • جرّب • احترم الآخرين • كن مواطنًا رقميًا مسؤولًا 🌟</footer>
+</div>
+<script>
+let score=0, badges=new Set(), completed=new Set();
+function updateStats(){document.getElementById('score').textContent=score;document.getElementById('stars').textContent=badges.size;document.getElementById('done').textContent=completed.size;document.getElementById('progress').style.width=(completed.size/4*100)+'%'}
+function complete(id,pts){if(!completed.has(id)){completed.add(id);score+=pts;badges.add(id);updateStats()}}
+function go(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
+
+const sortItems=[
+ ['الحماية ضد القرصنة','right'],['احترام الخصوصية','duty'],['التفاعل مع الآخرين عبر الإنترنت','right'],['احترام المصادر المتنوعة','duty'],
+ ['مشاركة المعلومات والحصول عليها عبر الإنترنت','right'],['إظهار سلوك إيجابي مع الآخرين','duty'],['استخدام الإنترنت عند الحاجة','right'],['التشارك الآمن عبر الإنترنت','duty']
+];
+function renderSort(){document.getElementById('sortList').innerHTML=sortItems.map((x,i)=>`<div class="sort-card"><p>${i+1}. ${x[0]}</p><div class="choice"><button data-i="${i}" data-v="right" onclick="pickSort(${i},'right')">🛡️ حق</button><button data-i="${i}" data-v="duty" onclick="pickSort(${i},'duty')">🤝 واجب</button></div></div>`).join('')}
+let sortAnswers={};
+function pickSort(i,v){sortAnswers[i]=v;document.querySelectorAll(`[data-i="${i}"]`).forEach(b=>b.classList.toggle('selected',b.dataset.v===v))}
+function checkSort(){let correct=0;sortItems.forEach((x,i)=>{if(sortAnswers[i]===x[1])correct++});let f=document.getElementById('sortFeedback');f.className='feedback show '+(correct===8?'good':'bad');f.textContent=`أجبت إجابة صحيحة عن ${correct} من 8 بطاقات. ${correct===8?'رائع! لقد صنّفتها جميعًا بشكل صحيح 🎉':'راجع البطاقات وحاول مرة أخرى. الإجابات الصحيحة تظهر لك بعد المحاولة.'}`;if(correct===8)complete('sort',20)}
+function resetSort(){sortAnswers={};renderSort();let f=document.getElementById('sortFeedback');f.className='feedback';f.textContent=''}
+renderSort();
+
+const situations=[
+ {e:'🔐',t:'حافظ على الخصوصية',q:'طلب منك شخص لا تعرفه كلمة المرور الخاصة بحسابك. ماذا تفعل؟',a:['أرسلها له فورًا','أحتفظ بها ولا أشاركها','أنشرها في مجموعة'],c:1,why:'صحيح! احترام الخصوصية يعني عدم مشاركة كلمات المرور والمعلومات الخاصة.'},
+ {e:'💬',t:'كن لطيفًا',q:'اختلفت مع صديقك في تعليق على الإنترنت. كيف تتصرف؟',a:['أكتب له كلامًا جارحًا','أسخر منه','أرد عليه بأدب واحترام'],c:2,why:'أحسنت! إظهار سلوك إيجابي مع الآخرين من واجباتنا الرقمية.'},
+ {e:'📖',t:'احترم المصادر',q:'وجدت معلومة على الإنترنت. ما التصرف الأفضل؟',a:['أحترم المصدر وأذكره عند مشاركة المعلومة','أنسبها لنفسي','أغيرها دون التأكد منها'],c:0,why:'رائع! احترام المصادر المتنوعة من واجبات المستخدم الرقمي.'},
+ {e:'🛡️',t:'تشارك بأمان',q:'تريد مشاركة صورة عبر الإنترنت. ماذا تفعل؟',a:['أشارك أي صورة دون تفكير','أتأكد أنها مناسبة ولا تكشف معلومات خاصة','أرسلها إلى الجميع'],c:1,why:'صحيح! الحرص على التشارك الآمن عبر الإنترنت واجب مهم.'}
+];
+let sitIndex=0,sitDone=new Set();
+function renderSituation(){let s=situations[sitIndex];document.getElementById('sitEmoji').textContent=s.e;document.getElementById('sitTitle').textContent=s.t;document.getElementById('sitText').textContent=s.q;document.getElementById('sitAnswers').innerHTML=s.a.map((a,i)=>`<button class="answer" onclick="answerSituation(${i})">${a}</button>`).join('');let f=document.getElementById('sitFeedback');f.className='feedback';f.textContent='';document.getElementById('nextSit').disabled=true;document.getElementById('nextSit').textContent=sitIndex===situations.length-1?'إنهاء المواقف ✓':'الموقف التالي ←'}
+function answerSituation(i){let s=situations[sitIndex],buttons=document.querySelectorAll('#sitAnswers button');buttons.forEach((b,j)=>{b.disabled=true;if(j===s.c)b.style.borderColor='#2eaa70';if(j===i&&i!==s.c)b.style.borderColor='#df5b65'});let f=document.getElementById('sitFeedback');f.className='feedback show '+(i===s.c?'good':'bad');f.textContent=i===s.c?s.why:'ليست هذه الإجابة الأفضل. '+s.why;if(i===s.c&&!sitDone.has(sitIndex)){sitDone.add(sitIndex);score+=5;updateStats()}document.getElementById('nextSit').disabled=false}
+function nextSituation(){if(sitIndex<situations.length-1){sitIndex++;renderSituation()}else{if(sitDone.size===4)complete('situations',10);document.getElementById('sitTitle').textContent='أحسنت يا بطل!';document.getElementById('sitEmoji').textContent='🎉';document.getElementById('sitText').textContent='أنهيت مواقف العالم الرقمي. انتقل إلى التحدي النهائي!';document.getElementById('sitAnswers').innerHTML='';document.getElementById('sitFeedback').className='feedback';document.getElementById('nextSit').textContent='إلى الاختبار 🏆';document.getElementById('nextSit').onclick=()=>go('quiz')}}
+renderSituation();
+
+const questions=[
+ {q:'أي مما يلي يُعد من حقوقك في العالم الرقمي؟',o:['احترام الخصوصية','الحماية ضد القرصنة','احترام المصادر'],c:1,why:'الحماية ضد القرصنة من الحقوق.'},
+ {q:'احترام الخصوصية يُعد من...',o:['الحقوق','الواجبات','الألعاب'],c:1,why:'احترام الخصوصية من واجبات المستخدم.'},
+ {q:'عندما تتعامل مع الآخرين عبر الإنترنت يجب أن...',o:['تظهر سلوكًا إيجابيًا','تكتب تعليقات مسيئة','تشارك أسرارهم'],c:0,why:'السلوك الإيجابي مع الآخرين واجب.'},
+ {q:'مشاركة المعلومات والحصول عليها عبر الإنترنت تُعد...',o:['واجبًا','حقًا','مخالفة دائمًا'],c:1,why:'مشاركة المعلومات والحصول عليها عبر الإنترنت من الحقوق المذكورة في الدرس.'},
+ {q:'أي تصرف يدل على التشارك الآمن عبر الإنترنت؟',o:['نشر كلمة المرور','مشاركة معلوماتك الخاصة مع الجميع','التأكد قبل مشاركة المحتوى'],c:2,why:'الحرص على التشارك الآمن من واجباتنا.'}
+];
+let qi=0,quizScore=0,answered=false;
+function renderQuestion(){let q=questions[qi];document.getElementById('qCount').textContent=`السؤال ${qi+1} من ${questions.length}`;document.getElementById('quizProgress').style.width=(qi/questions.length*100)+'%';document.getElementById('question').textContent=q.q;document.getElementById('quizOptions').innerHTML=q.o.map((o,i)=>`<button onclick="answerQuiz(${i})">${['أ','ب','ج'][i]}) ${o}</button>`).join('');let f=document.getElementById('quizFeedback');f.className='feedback';f.textContent='';document.getElementById('nextQ').disabled=true;document.getElementById('nextQ').textContent=qi===questions.length-1?'عرض النتيجة':'السؤال التالي';answered=false}
+function answerQuiz(i){if(answered)return;answered=true;let q=questions[qi],bs=document.querySelectorAll('#quizOptions button');bs.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('correct');if(j===i&&i!==q.c)b.classList.add('wrong')});let f=document.getElementById('quizFeedback');f.className='feedback show '+(i===q.c?'good':'bad');f.textContent=(i===q.c?'إجابة صحيحة! ⭐ ':'حاول أن تتذكر ذلك. ')+q.why;if(i===q.c)quizScore++;document.getElementById('quizPoints').textContent=quizScore;document.getElementById('nextQ').disabled=false}
+function nextQuestion(){if(qi<questions.length-1){qi++;renderQuestion()}else{document.getElementById('quizOptions').innerHTML='';document.getElementById('question').textContent='انتهى التحدي!';document.getElementById('quizFeedback').className='feedback';document.getElementById('nextQ').style.display='none';document.getElementById('quizProgress').style.width='100%';document.getElementById('certificate').style.display='block';document.getElementById('finalScore').textContent=quizScore;document.getElementById('finalMessage').textContent=quizScore>=4?'أنت بطل رقمي رائع! استمر في استخدام الإنترنت بمسؤولية.': 'عمل جيد! راجع الحقوق والواجبات وحاول مرة أخرى لتصبح بطلًا رقميًا.';if(!completed.has('quiz')){completed.add('quiz');score+=quizScore*2;badges.add('quiz');updateStats()}}}
+renderQuestion();
+</script>
+</body>
+</html>
