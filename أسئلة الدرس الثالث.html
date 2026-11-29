@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة التفاعلي: المؤسسات الاجتماعية والوعي الرقمي | الصف الخامس</title>
+    <!-- خط القاهرة العربي مع بدائل محلية مريحة للقراءة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #result-certificate, #result-certificate * {
+                visibility: visible;
+            }
+            #result-certificate {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                margin: 0;
+                padding: 2rem;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-14">
+
+    <!-- ==================== الشريط العلوي ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-indigo-500">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-500 text-white flex items-center justify-center text-2xl shadow-md">
+                    📝
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-3 py-0.5 rounded-full">الصف الخامس الابتدائي • تقييم الدرس الثالث</span>
+                    <h1 class="text-lg sm:text-xl font-black text-slate-800">أسئلة تفاعلية: المؤسسات الاجتماعية والوعي الرقمي</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3.5 py-1.5 rounded-2xl">
+                    <span class="text-lg">⭐</span>
+                    <span id="header-score" class="font-black text-amber-800 text-lg">0</span>
+                </div>
+
+                <button id="sound-btn" onclick="toggleSound()" title="تشغيل / كتم الصوت"
+                    class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 flex items-center justify-center text-xl">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- ==================== المحتوى الرئيسي ==================== -->
+    <main class="max-w-4xl mx-auto px-4 mt-8">
+
+        <!-- ==================== شاشة البداية ==================== -->
+        <section id="start-screen" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-b-8 border-indigo-500 text-center max-w-2xl mx-auto animate-pop">
+            <div class="text-6xl mb-4">🎯🏆</div>
+            <span class="bg-indigo-100 text-indigo-800 font-extrabold px-4 py-1 rounded-full text-sm">
+                اختبار الأبطال التفاعلي
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-3 mb-3">
+                هل أنت مستعد لاختبار معلوماتك في درس "المؤسسات الاجتماعية والوعي الرقمي"؟
+            </h2>
+            <p class="text-slate-600 font-bold text-base sm:text-lg mb-6 leading-relaxed">
+                يحتوي الاختبار على <span class="text-indigo-600 font-black">8 أسئلة متنوعة</span> (اختيار من متعدد، صح أم خطأ، وأكمل الجملة) تقيس فهمك الكامل للدرس وتمنحك شهادة تفوق فورية!
+            </p>
+
+            <div class="max-w-md mx-auto mb-6">
+                <label for="player-name" class="block text-right font-black text-slate-700 mb-2 text-sm">
+                    ✍️ اكتب اسمك قبل بدء التحدي (اختياري):
+                </label>
+                <input type="text" id="player-name" placeholder="اكتب اسمك هنا يا بطل..."
+                    class="w-full px-4 py-3.5 rounded-2xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none font-extrabold text-lg text-center">
+            </div>
+
+            <button onclick="startQuiz()" class="btn-3d bg-gradient-to-l from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-black text-xl px-10 py-4 rounded-2xl inline-flex items-center gap-3">
+                <span>ابدأ الأسئلة الآن</span>
+                <span>🚀</span>
+            </button>
+        </section>
+
+        <!-- ==================== شاشة الأسئلة التفاعلية ==================== -->
+        <section id="quiz-screen" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-sky-500">
+                <!-- شريط معلومات السؤال والوقت -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="q-type-badge" class="bg-sky-100 text-sky-800 font-extrabold px-3.5 py-1 rounded-full text-xs sm:text-sm">
+                            اختيار من متعدد
+                        </span>
+                        <span id="q-counter" class="font-black text-slate-600 text-sm">
+                            السؤال 1 من 8
+                        </span>
+                    </div>
+
+                    <!-- مؤقت تشجيعي -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 px-3.5 py-1 rounded-full font-extrabold text-slate-700 text-sm">
+                        <span>⏱️</span>
+                        <span id="timer-display">00:00</span>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم -->
+                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-l from-indigo-600 to-sky-400 transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+
+                <!-- نص السؤال -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 mb-6">
+                    <h2 id="question-text" class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed"></h2>
+                </div>
+
+                <!-- منطقة الإجابة (تتغير حسب نوع السؤال) -->
+                <div id="answer-area" class="mb-6"></div>
+
+                <!-- التغذية الراجعة الفورية -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 mb-6 font-extrabold text-base sm:text-lg"></div>
+
+                <!-- زر السؤال التالي -->
+                <div class="text-center">
+                    <button id="next-q-btn" onclick="nextQuestion()" class="hidden btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg px-8 py-3.5 rounded-2xl">
+                        السؤال التالي ⬅️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== شاشة النتيجة النهائية وشهادة التفوق ==================== -->
+        <section id="result-screen" class="hidden animate-pop">
+            <div id="result-certificate" class="bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-400 text-center relative overflow-hidden">
+                <div id="result-medal" class="text-6xl sm:text-7xl mb-3">🏆</div>
+                <span class="bg-indigo-100 text-indigo-800 font-extrabold px-4 py-1 rounded-full text-sm">
+                    الصف الخامس الابتدائي • تكنولوجيا المعلومات والاتصالات
+                </span>
+
+                <h2 class="text-3xl sm:text-4xl font-black text-indigo-900 mt-4 mb-2">شهادة تفوق في الوعي الرقمي</h2>
+                <p class="text-slate-600 font-bold text-lg">تُمنح هذه الشهادة بكل فخر إلى التلميذ / التلميذة:</p>
+
+                <div class="my-4 py-3 px-8 bg-amber-50 border-b-4 border-amber-400 rounded-2xl inline-block min-w-[260px]">
+                    <span id="cert-name" class="text-2xl sm:text-3xl font-black text-amber-700">بطل المستقبل الرقمي</span>
+                </div>
+
+                <p id="result-message" class="text-slate-700 font-bold text-base sm:text-lg max-w-xl mx-auto leading-relaxed mt-2">
+                    لأدائه المتميز في أسئلة درس "المؤسسات الاجتماعية والوعي الرقمي".
+                </p>
+
+                <!-- بطاقات الإحصائيات -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto my-6">
+                    <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl">
+                        <div class="text-xs font-extrabold text-emerald-700">الإجابات الصحيحة</div>
+                        <div class="text-2xl font-black text-emerald-800 mt-1" id="stat-correct">0 / 8</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl">
+                        <div class="text-xs font-extrabold text-amber-700">مجموع النقاط</div>
+                        <div class="text-2xl font-black text-amber-800 mt-1" id="stat-points">0 نقطة</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-2xl">
+                        <div class="text-xs font-extrabold text-sky-700">الزمن المستغرق</div>
+                        <div class="text-2xl font-black text-sky-800 mt-1" id="stat-time">00:00</div>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم بعد الانتهاء -->
+                <div class="flex flex-wrap items-center justify-center gap-4 mt-6 no-print">
+                    <button onclick="window.print()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                        <span>🖨️ طباعة الشهادة</span>
+                    </button>
+                    <button onclick="restartQuiz()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                        <span>🔄 إعادة الاختبار</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==================== نظام المؤثرات الصوتية (Web Audio API) ====================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSuccess() {
+            playTone(523.25, 'sine', 0.14, 0);
+            playTone(659.25, 'sine', 0.14, 0.1);
+            playTone(783.99, 'sine', 0.28, 0.2);
+        }
+
+        function playError() {
+            playTone(230, 'triangle', 0.18, 0);
+            playTone(180, 'triangle', 0.25, 0.14);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ==================== مؤثر قصاصات الاحتفال ====================
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#4f46e5', '#0ea5e9', '#f59e0b', '#10b981', '#ec4899'];
+            const pieces = Array.from({ length: 80 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 9 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 4 + 2.5,
+                speedX: (Math.random() - 0.5) * 3,
+                angle: Math.random() * 360
+            }));
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += 4;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 110) requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
+
+        // ==================== بنك الأسئلة المتنوعة للدرس الثالث ====================
+        const questions = [
+            {
+                type: "mcq",
+                typeLabel: "اختيار من متعدد",
+                question: "مؤسسات تهدف إلى نشر الوعي الرقمي وتقديم إرشادات للمجتمع تُسمى:",
+                options: [
+                    "المؤسسات الاجتماعية",
+                    "الألعاب الإلكترونية",
+                    "المتاجر الرقمية"
+                ],
+                correct: 0,
+                explanation: "أحسنت! المؤسسات الاجتماعية هي مؤسسات تهدف إلى نشر الوعي الرقمي وتقديم إرشادات للمجتمع."
+            },
+            {
+                type: "tf",
+                typeLabel: "صح أم خطأ",
+                question: "تساعدنا المؤسسات الاجتماعية في نشر الوعي الرقمي من خلال تقديم حملات وإرشادات.",
+                correct: true,
+                explanation: "إجابة صحيحة! تقدم المؤسسات الاجتماعية حملات وإرشادات لتوعية المجتمع."
+            },
+            {
+                type: "mcq",
+                typeLabel: "اختيار من متعدد",
+                question: "من أمثلة المؤسسات الاجتماعية التي تنشر الوعي الرقمي في المجتمع:",
+                options: [
+                    "المصانع والمزارع",
+                    "المدارس ووسائل الإعلام",
+                    "الأسواق والملاعب"
+                ],
+                correct: 1,
+                explanation: "رائع! من أمثلة المؤسسات الاجتماعية: المدارس ووسائل الإعلام."
+            },
+            {
+                type: "fill",
+                typeLabel: "أكمل الجملة بالكلمة المناسبة",
+                question: "تعلّمنا إرشادات المؤسسات الاجتماعية أهمية عدم نشر ............ أو المعلومات الخاطئة.",
+                words: ["الشائعات", "المعرفة", "الإرشادات"],
+                correctWord: "الشائعات",
+                explanation: "ممتاز! تعلّمنا إرشادات المؤسسات الاجتماعية أهمية عدم نشر الشائعات أو المعلومات الخاطئة."
+            },
+            {
+                type: "tf",
+                typeLabel: "صح أم خطأ",
+                question: "تشجعنا المؤسسات الاجتماعية على استخدام الإنترنت لنشر الشائعات وإيذاء الآخرين.",
+                correct: false,
+                explanation: "أحسنت! العبارة خاطئة؛ لأن المؤسسات الاجتماعية تشجعنا على استخدام الإنترنت لنشر الخير والمعرفة."
+            },
+            {
+                type: "mcq",
+                typeLabel: "اختيار من متعدد",
+                question: "تعلّمنا الحملات والإرشادات الرقمية كيف نحافظ على ............ أثناء استخدام التكنولوجيا.",
+                options: [
+                    "ألعابنا فقط",
+                    "أنفسنا وعلى الآخرين",
+                    "وقت اللعب الطويل"
+                ],
+                correct: 1,
+                explanation: "إجابة موفقة! تعلّمنا كيف نحافظ على أنفسنا وعلى الآخرين أثناء استخدام التكنولوجيا."
+            },
+            {
+                type: "fill",
+                typeLabel: "أكمل الجملة بالكلمة المناسبة",
+                question: "تشجعنا المؤسسات الاجتماعية على استخدام الإنترنت لنشر ............ والمعرفة.",
+                words: ["الكسل", "الخير", "الأخبار الكاذبة"],
+                correctWord: "الخير",
+                explanation: "رائع! تشجعنا المؤسسات الاجتماعية على استخدام الإنترنت لنشر الخير والمعرفة."
+            },
+            {
+                type: "tf",
+                typeLabel: "صح أم خطأ",
+                question: "تُعد وسائل الإعلام والمدارس شريكين أساسيين في تقديم الإرشادات الرقمية للمجتمع.",
+                correct: true,
+                explanation: "ممتاز يا بطل! المدارس ووسائل الإعلام من أهم المؤسسات الاجتماعية لنشر الوعي الرقمي."
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let correctCount = 0;
+        let answered = false;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            secondsElapsed = 0;
+            document.getElementById('timer-display').textContent = "00:00";
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('timer-display').textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        function startQuiz() {
+            getAudioCtx();
+            currentIdx = 0;
+            score = 0;
+            correctCount = 0;
+            document.getElementById('header-score').textContent = "0";
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            startTimer();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = questions[currentIdx];
+
+            document.getElementById('q-type-badge').textContent = q.typeLabel;
+            document.getElementById('q-counter').textContent = `السؤال ${currentIdx + 1} من ${questions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('next-q-btn').classList.add('hidden');
+
+            const area = document.getElementById('answer-area');
+
+            if (q.type === 'mcq') {
+                area.innerHTML = `<div class="space-y-3">` + q.options.map((opt, idx) => `
+                    <button onclick="answerMCQ(${idx})" id="opt-${idx}"
+                        class="w-full text-right p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-extrabold text-slate-800 text-base sm:text-lg transition flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black shrink-0">${idx + 1}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('') + `</div>`;
+            } else if (q.type === 'tf') {
+                area.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="answerTF(true)" id="tf-true"
+                            class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white p-5 rounded-2xl font-black text-xl flex items-center justify-center gap-3">
+                            <span class="text-3xl">✔️</span>
+                            <span>عبارة صحيحة</span>
+                        </button>
+                        <button onclick="answerTF(false)" id="tf-false"
+                            class="btn-3d bg-rose-500 hover:bg-rose-600 text-white p-5 rounded-2xl font-black text-xl flex items-center justify-center gap-3">
+                            <span class="text-3xl">✖️</span>
+                            <span>عبارة خاطئة</span>
+                        </button>
+                    </div>
+                `;
+            } else if (q.type === 'fill') {
+                area.innerHTML = `
+                    <p class="text-sm font-bold text-slate-500 mb-3">اضغط على الكلمة الصحيحة لإكمال الفراغ:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${q.words.map((w, idx) => `
+                            <button onclick="answerFill('${w}', ${idx})" id="fill-${idx}"
+                                class="btn-3d bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-950 p-4 rounded-2xl font-black text-lg text-center transition">
+                                ${w}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const fb = document.getElementById('feedback-box');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSuccess();
+                score += 10;
+                correctCount++;
+                document.getElementById('header-score').textContent = score;
+                fb.className = "rounded-2xl p-4 mb-6 font-extrabold text-base sm:text-lg bg-emerald-100 text-emerald-900 border-2 border-emerald-400 animate-pop";
+                fb.innerHTML = `🌟 ${explanation} (+10 نقاط)`;
+            } else {
+                playError();
+                fb.className = "rounded-2xl p-4 mb-6 font-extrabold text-base sm:text-lg bg-amber-100 text-amber-950 border-2 border-amber-400 animate-pop";
+                fb.innerHTML = `💡 ${explanation}`;
+            }
+
+            const nextBtn = document.getElementById('next-q-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentIdx === questions.length - 1
+                ? "عرض النتيجة والشهادة 🏆"
+                : "السؤال التالي ⬅️";
+        }
+
+        function answerMCQ(selectedIdx) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentIdx];
+            const isCorrect = selectedIdx === q.correct;
+
+            const chosenBtn = document.getElementById(`opt-${selectedIdx}`);
+            const correctBtn = document.getElementById(`opt-${q.correct}`);
+
+            if (isCorrect) {
+                chosenBtn.className = "w-full text-right p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-900 text-base sm:text-lg flex items-center gap-3";
+            } else {
+                chosenBtn.className = "w-full text-right p-4 rounded-2xl border-2 border-rose-500 bg-rose-100 font-bold text-rose-900 text-base sm:text-lg flex items-center gap-3 animate-shake";
+                correctBtn.className = "w-full text-right p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-900 text-base sm:text-lg flex items-center gap-3";
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function answerTF(choice) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentIdx];
+            const isCorrect = choice === q.correct;
+
+            const trueBtn = document.getElementById('tf-true');
+            const falseBtn = document.getElementById('tf-false');
+            trueBtn.disabled = true;
+            falseBtn.disabled = true;
+
+            if (!isCorrect) {
+                const wrongBtn = choice ? trueBtn : falseBtn;
+                wrongBtn.classList.add('animate-shake', 'opacity-60');
+            } else {
+                const otherBtn = choice ? falseBtn : trueBtn;
+                otherBtn.classList.add('opacity-50');
+            }
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function answerFill(word, idx) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentIdx];
+            const isCorrect = word === q.correctWord;
+
+            // تحديث نص السؤال لإظهار الكلمة المختارة مكان النقاط
+            const filledQuestion = q.question.replace('............', `[ ${q.correctWord} ]`);
+            document.getElementById('question-text').textContent = filledQuestion;
+
+            q.words.forEach((w, i) => {
+                const btn = document.getElementById(`fill-${i}`);
+                btn.disabled = true;
+                if (w === q.correctWord) {
+                    btn.className = "bg-emerald-500 text-white p-4 rounded-2xl font-black text-lg text-center shadow";
+                } else if (i === idx && !isCorrect) {
+                    btn.className = "bg-rose-500 text-white p-4 rounded-2xl font-black text-lg text-center animate-shake";
+                } else {
+                    btn.className = "bg-slate-200 text-slate-500 p-4 rounded-2xl font-bold text-lg text-center opacity-60";
+                }
+            });
+
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const nameVal = document.getElementById('player-name').value.trim();
+            document.getElementById('cert-name').textContent = nameVal || "بطل المستقبل الرقمي";
+            document.getElementById('stat-correct').textContent = `${correctCount} / ${questions.length}`;
+            document.getElementById('stat-points').textContent = `${score} نقطة`;
+            document.getElementById('stat-time').textContent = formatTime(secondsElapsed);
+
+            const medalEl = document.getElementById('result-medal');
+            const msgEl = document.getElementById('result-message');
+
+            if (correctCount >= 7) {
+                medalEl.textContent = "🏆🥇";
+                msgEl.textContent = "أداء استثنائي ومبهر! أنت سفير حقيقي للوعي الرقمي وتفهم دور المؤسسات الاجتماعية بامتياز.";
+            } else if (correctCount >= 5) {
+                medalEl.textContent = "🥈🌟";
+                msgEl.textContent = "أحسنت يا بطل! نتيجة رائعة وتدل على فهمك الجيد لدرس المؤسسات الاجتماعية والوعي الرقمي.";
+            } else {
+                medalEl.textContent = "🎖️💪";
+                msgEl.textContent = "محاولة جميلة! يمكنك مراجعة بطاقات الدرس وإعادة المحاولة لتحقيق الدرجة الكاملة.";
+            }
+
+            playSuccess();
+            launchConfetti();
+        }
+
+        function restartQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

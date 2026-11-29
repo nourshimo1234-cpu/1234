@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مغامرة إنقاذ المدينة الرقمية | المؤسسات الاجتماعية والوعي الرقمي</title>
+    <!-- خط القاهرة وتجوال العربي المبهج -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --sky-top: #0f172a;
+            --sky-mid: #1e3a8a;
+            --neon-cyan: #06b6d4;
+            --neon-amber: #f59e0b;
+            --neon-emerald: #10b981;
+            --neon-rose: #f43f5e;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 70%, #090d16 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* خلفية نجوم متحركة خفيفة للمدينة الرقمية */
+        .stars-bg {
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 140px, #38bdf8, rgba(0,0,0,0)),
+                radial-gradient(2.5px 2.5px at 210px 80px, #fde047, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 320px 190px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 380px 240px;
+        }
+
+        /* أزرار ألعاب ثلاثية الأبعاد */
+        .arcade-btn {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+        }
+        .arcade-btn:hover {
+            transform: translateY(-2px);
+        }
+        .arcade-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        /* تحريكات مبهجة */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.45); }
+            50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.9); }
+        }
+        .glow-cyan {
+            animation: pulseGlow 2.2s infinite;
+        }
+
+        @keyframes popScale {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popScale 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shakeHard {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .animate-shake {
+            animation: shakeHard 0.38s ease-in-out;
+        }
+
+        /* منطقة لعبة الأركيد في المرحلة الأولى */
+        #arcade-arena {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            background: linear-gradient(180deg, #0b132b 0%, #1c2541 65%, #3a506b 100%);
+            border-radius: 1.75rem;
+            overflow: hidden;
+            touch-action: none;
+            cursor: ew-resize;
+        }
+
+        .falling-item {
+            position: absolute;
+            transform: translateX(-50%);
+            transition: transform 0.1s linear;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        #player-shield {
+            position: absolute;
+            bottom: 16px;
+            transform: translateX(-50%);
+            z-index: 20;
+            transition: left 0.04s linear;
+            pointer-events: none;
+        }
+
+        /* طباعة الشارة النهائية */
+        @media print {
+            body * { visibility: hidden; }
+            #victory-badge-card, #victory-badge-card * { visibility: visible; }
+            #victory-badge-card {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                margin: 0;
+                padding: 2rem;
+                background: white !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="stars-bg text-white pb-12">
+
+    <!-- ==================== الشريط العلوي (HUD اللعبة) ==================== -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b-4 border-cyan-500 shadow-xl">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- معلومات البطل والدرس -->
+            <div class="flex items-center gap-3">
+                <div id="hud-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md border-2 border-white">
+                    🦸‍♂️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-2.5 py-0.5 rounded-full">
+                            الصف الخامس • الدرس الثالث
+                        </span>
+                        <span id="hud-hero-name" class="text-xs font-black text-amber-300">حارس المدينة</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-black text-white">مغامرة إنقاذ المدينة الرقمية</h1>
+                </div>
+            </div>
+
+            <!-- مؤشرات اللعب: النجوم، القلوب، خريطة المدينة، الصوت -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- عداد النجوم -->
+                <div class="bg-slate-800 border-2 border-amber-400 px-3.5 py-1 rounded-2xl flex items-center gap-1.5">
+                    <span class="text-lg">⭐</span>
+                    <span id="hud-score" class="font-black text-amber-300 text-lg">0</span>
+                </div>
+
+                <!-- زر خريطة المدينة -->
+                <button onclick="showMapScreen()" title="خريطة المدينة الرقمية"
+                    class="arcade-btn bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-indigo-400 flex items-center gap-1.5">
+                    <span>🗺️</span>
+                    <span class="hidden sm:inline">خريطة المدينة</span>
+                </button>
+
+                <!-- زر التحكم بالصوت -->
+                <button onclick="toggleSound()" id="sound-btn" title="تشغيل / كتم الصوت"
+                    class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 flex items-center justify-center text-lg">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- حاوية قصاصات الاحتفال -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <main class="max-w-5xl mx-auto px-4 mt-6">
+
+        <!-- ==================== 1. شاشة البداية (صالة الألعاب الرقمية) ==================== -->
+        <section id="screen-start" class="animate-pop max-w-3xl mx-auto">
+            <div class="bg-slate-900/90 border-4 border-cyan-400 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+                <!-- رسم SVG كرتوني للمدينة الرقمية في الأعلى -->
+                <div class="w-full max-w-md mx-auto mb-4">
+                    <svg viewBox="0 0 400 130" class="w-full h-auto drop-shadow-lg">
+                        <!-- قبة حماية رقمية -->
+                        <path d="M 30 120 A 170 110 0 0 1 370 120" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 6" opacity="0.7"/>
+                        <!-- مبنى المدرسة الذكية -->
+                        <rect x="65" y="55" width="75" height="65" rx="8" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                        <polygon points="60,55 102.5,25 145,55" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+                        <circle cx="102.5" cy="43" r="8" fill="#fef08a"/>
+                        <rect x="92" y="88" width="21" height="32" rx="4" fill="#1e293b"/>
+                        <!-- برج البث الإعلامي -->
+                        <rect x="182" y="42" width="36" height="78" rx="6" fill="#06b6d4" stroke="#fff" stroke-width="2"/>
+                        <line x1="200" y1="15" x2="200" y2="42" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="200" cy="15" r="7" fill="#f43f5e"/>
+                        <path d="M 184 18 Q 175 10 184 3" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+                        <path d="M 216 18 Q 225 10 216 3" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+                        <!-- مبنى مركز الوعي -->
+                        <rect x="255" y="50" width="80" height="70" rx="8" fill="#10b981" stroke="#fff" stroke-width="2"/>
+                        <rect x="270" y="65" width="16" height="16" rx="3" fill="#ecfdf5"/>
+                        <rect x="304" y="65" width="16" height="16" rx="3" fill="#ecfdf5"/>
+                        <rect x="285" y="90" width="20" height="30" rx="4" fill="#064e3b"/>
+                        <!-- أرضية المدينة -->
+                        <rect x="15" y="118" width="370" height="10" rx="5" fill="#334155"/>
+                    </svg>
+                </div>
+
+                <span class="inline-block bg-amber-400 text-slate-950 font-black px-4 py-1 rounded-full text-xs sm:text-sm mb-3">
+                    🎮 مغامرة تفاعلية • الدرس الثالث: المؤسسات الاجتماعية والوعي الرقمي
+                </span>
+
+                <h2 class="text-3xl sm:text-4xl font-black text-white mb-3 leading-tight">
+                    أنقذ <span class="text-cyan-400">المدينة الرقمية</span> من الشائعات!
+                </h2>
+                <p class="text-slate-300 font-bold text-base sm:text-lg max-w-xl mx-auto mb-6 leading-relaxed">
+                    تتعرض مدينتنا الرقمية لعاصفة من الشائعات والمعلومات الخاطئة! تعاون مع <span class="text-amber-300 font-black">المدرسة</span> و<span class="text-cyan-300 font-black">وسائل الإعلام</span> لنشر الوعي الرقمي والخير والمعرفة.
+                </p>
+
+                <!-- اختيار الشخصية والاسم -->
+                <div class="bg-slate-800/90 border-2 border-slate-700 rounded-2xl p-5 max-w-xl mx-auto mb-6">
+                    <label class="block text-sm font-black text-cyan-300 mb-3">1️⃣ اختر بطلك المفضل:</label>
+                    <div class="grid grid-cols-3 gap-3 mb-5">
+                        <button type="button" onclick="selectAvatar('🦸‍♂️', 'مستكشف رقمي', this)"
+                            class="avatar-choice p-3 rounded-2xl border-3 border-amber-400 bg-amber-500/20 flex flex-col items-center gap-1 transition">
+                            <span class="text-3xl sm:text-4xl">🦸‍♂️</span>
+                            <span class="text-xs sm:text-sm font-black text-white">مستكشف</span>
+                        </button>
+                        <button type="button" onclick="selectAvatar('👩‍💻', 'مبرمجة ذكية', this)"
+                            class="avatar-choice p-3 rounded-2xl border-2 border-slate-600 bg-slate-900/60 hover:border-cyan-400 flex flex-col items-center gap-1 transition">
+                            <span class="text-3xl sm:text-4xl">👩‍💻</span>
+                            <span class="text-xs sm:text-sm font-black text-slate-200">مبرمجة</span>
+                        </button>
+                        <button type="button" onclick="selectAvatar('🎙️', 'صحفي صغير', this)"
+                            class="avatar-choice p-3 rounded-2xl border-2 border-slate-600 bg-slate-900/60 hover:border-cyan-400 flex flex-col items-center gap-1 transition">
+                            <span class="text-3xl sm:text-4xl">🎙️</span>
+                            <span class="text-xs sm:text-sm font-black text-slate-200">صحفي صغير</span>
+                        </button>
+                    </div>
+
+                    <label for="hero-name-input" class="block text-sm font-black text-cyan-300 mb-2">2️⃣ اكتب اسمك يا بطل:</label>
+                    <input type="text" id="hero-name-input" placeholder="اكتب اسمك هنا..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950 border-2 border-cyan-500 text-white font-black text-center text-lg focus:outline-none focus:ring-4 focus:ring-cyan-500/30">
+                </div>
+
+                <button onclick="startAdventure()" class="arcade-btn bg-gradient-to-l from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xl sm:text-2xl px-10 py-4 rounded-2xl inline-flex items-center gap-3">
+                    <span>انطلق إلى خريطة المدينة!</span>
+                    <span>🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. خريطة المدينة التفاعلية (Hub) ==================== -->
+        <section id="screen-map" class="hidden animate-pop">
+            <div class="bg-slate-900/90 border-4 border-indigo-500 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="text-center mb-6">
+                    <span class="bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 font-extrabold px-4 py-1 rounded-full text-xs sm:text-sm">
+                        🗺️ خريطة مهام إنقاذ المدينة الرقمية
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">أكمل المهام الثلاث لإضاءة المدينة بالكامل!</h2>
+                    <p class="text-slate-300 font-bold text-sm sm:text-base mt-1">اضغط على المبنى المفتوح لبدء المهمة</p>
+                </div>
+
+                <!-- بطاقات المباني الثلاث على الخريطة -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- المبنى 1: برج البث الإعلامي -->
+                    <div id="map-card-1" onclick="openStage(1)"
+                        class="cursor-pointer bg-gradient-to-b from-cyan-900/80 to-slate-900 border-4 border-cyan-400 rounded-3xl p-6 text-center transition transform hover:-translate-y-2 glow-cyan relative">
+                        <div id="badge-stage-1" class="absolute top-3 left-3 bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full">
+                            مفتوح الآن ⚡
+                        </div>
+                        <div class="text-6xl my-3 animate-float">📡</div>
+                        <span class="text-xs font-extrabold text-cyan-300">المهمة الأولى</span>
+                        <h3 class="text-xl font-black text-white mt-1 mb-2">برج البث الإعلامي</h3>
+                        <p class="text-slate-300 text-sm font-bold mb-4">
+                            لعبة <strong>"صائد الشائعات"</strong>: التقط رسائل الخير والمعرفة والإرشادات، ودمر الشائعات بدرع الوعي!
+                        </p>
+                        <span class="inline-block w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-sm">
+                            ابدأ المهمة 🎮
+                        </span>
+                    </div>
+
+                    <!-- المبنى 2: مبنى المدرسة الذكية -->
+                    <div id="map-card-2" onclick="openStage(2)"
+                        class="cursor-pointer bg-gradient-to-b from-amber-900/70 to-slate-900 border-4 border-amber-400 rounded-3xl p-6 text-center transition transform hover:-translate-y-2 relative">
+                        <div id="badge-stage-2" class="absolute top-3 left-3 bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full">
+                            مفتوح ⚡
+                        </div>
+                        <div class="text-6xl my-3 animate-float">🏫</div>
+                        <span class="text-xs font-extrabold text-amber-300">المهمة الثانية</span>
+                        <h3 class="text-xl font-black text-white mt-1 mb-2">مبنى المدرسة الذكية</h3>
+                        <p class="text-slate-300 text-sm font-bold mb-4">
+                            <strong>"مختبر بناء الإرشادات"</strong>: أصلح لوحة المدرسة وأكمل مفهوم المؤسسات الاجتماعية ودورها وأمثلتها!
+                        </p>
+                        <span class="inline-block w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">
+                            ادخل المختبر 🧩
+                        </span>
+                    </div>
+
+                    <!-- المبنى 3: ساحة المدينة -->
+                    <div id="map-card-3" onclick="openStage(3)"
+                        class="cursor-pointer bg-gradient-to-b from-emerald-900/70 to-slate-900 border-4 border-emerald-400 rounded-3xl p-6 text-center transition transform hover:-translate-y-2 relative">
+                        <div id="badge-stage-3" class="absolute top-3 left-3 bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full">
+                            مفتوح ⚡
+                        </div>
+                        <div class="text-6xl my-3 animate-float">🏙️</div>
+                        <span class="text-xs font-extrabold text-emerald-300">المهمة الثالثة</span>
+                        <h3 class="text-xl font-black text-white mt-1 mb-2">ساحة طوارئ المدينة</h3>
+                        <p class="text-slate-300 text-sm font-bold mb-4">
+                            <strong>"مهمة الطوارئ الرقمية"</strong>: اختر المؤسسة الاجتماعية والأداة المناسبة لحل مشكلات المدينة وإنارتها!
+                        </p>
+                        <span class="inline-block w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm">
+                            أنقذ الساحة 🚨
+                        </span>
+                    </div>
+                </div>
+
+                <!-- زر عرض شارة النصر بعد إكمال المهام -->
+                <div id="map-victory-bar" class="hidden mt-8 bg-gradient-to-l from-amber-500 to-orange-500 text-slate-950 rounded-2xl p-5 text-center animate-pop">
+                    <h3 class="text-xl sm:text-2xl font-black mb-2">🎉 رائع! لقد أنقذت جميع مباني المدينة الرقمية!</h3>
+                    <button onclick="showVictoryScreen()" class="arcade-btn bg-slate-950 text-amber-300 font-black px-8 py-3 rounded-xl text-lg">
+                        استلم وسام حارس الوعي الرقمي 🏅
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. المرحلة الأولى: لعبة "صائد الشائعات" (Arcade) ==================== -->
+        <section id="screen-stage-1" class="hidden animate-pop">
+            <div class="bg-slate-900/95 border-4 border-cyan-400 rounded-3xl p-4 sm:p-6 shadow-2xl">
+                <!-- رأس المرحلة -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-xs font-black bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-full">📡 برج البث الإعلامي • لعبة الأركيد</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">صائد الشائعات وحامي المعرفة</h2>
+                    </div>
+
+                    <!-- القلوب وعداد الهدف -->
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-800 px-3.5 py-1.5 rounded-2xl border border-slate-600 flex items-center gap-1" id="arcade-lives">
+                            <span>❤️</span><span>❤️</span><span>❤️</span>
+                        </div>
+                        <div class="bg-emerald-950 border-2 border-emerald-400 px-4 py-1.5 rounded-2xl font-black text-emerald-300 text-sm sm:text-base">
+                            الهدف: <span id="arcade-caught">0</span> / 6
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تعليمات سريعة -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 text-xs sm:text-sm font-extrabold">
+                    <div class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-3 py-2 rounded-xl flex items-center gap-2">
+                        <span class="text-lg">✅</span>
+                        <span>التقط بالدرع: (نشر الخير والمعرفة • إرشادات الحماية)</span>
+                    </div>
+                    <div class="bg-rose-500/20 border border-rose-400/50 text-rose-200 px-3 py-2 rounded-xl flex items-center gap-2">
+                        <span class="text-lg">🚫</span>
+                        <span>تجنب: (الشائعات • المعلومات الخاطئة)</span>
+                    </div>
+                </div>
+
+                <!-- ساحة اللعب التفاعلية -->
+                <div id="arcade-arena" class="border-4 border-slate-700 shadow-inner">
+                    <!-- شاشة تعليمات قبل بدء الحركة -->
+                    <div id="arcade-overlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-6xl mb-3 animate-float">🛡️</div>
+                        <h3 id="arcade-overlay-title" class="text-2xl sm:text-3xl font-black text-white mb-2">حرك درع الوعي الرقمي!</h3>
+                        <p id="arcade-overlay-desc" class="text-slate-300 font-bold max-w-md mb-6 text-sm sm:text-base">
+                            حرك الدرع يميناً ويساراً (بالماوس أو اللمس أو أزرار الأسهم) لالتقاط <strong>6 رسائل إيجابية</strong> وتفادي الشائعات والمعلومات الخاطئة!
+                        </p>
+                        <button onclick="startArcadeGame()" class="arcade-btn bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xl px-8 py-3.5 rounded-2xl">
+                            ابدأ اللعب الآن ⚡
+                        </button>
+                    </div>
+
+                    <!-- حاوية العناصر الساقطة -->
+                    <div id="falling-items-layer"></div>
+
+                    <!-- درع اللاعب -->
+                    <div id="player-shield" style="left: 50%;">
+                        <div class="w-28 sm:w-32 h-14 rounded-2xl bg-gradient-to-t from-cyan-600 to-sky-400 border-4 border-white shadow-lg flex flex-col items-center justify-center">
+                            <span class="text-xl leading-none">🛡️</span>
+                            <span class="text-[11px] font-black text-slate-950">درع الوعي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار تحكم لمسية إضافية للطلاب على الشاشات الذكية -->
+                <div class="flex items-center justify-center gap-6 mt-4 sm:hidden">
+                    <button onpointerdown="moveShieldStep(12)" class="arcade-btn bg-slate-800 border-2 border-cyan-400 text-white font-black px-6 py-3 rounded-2xl text-lg">
+                        ➡️ يمين
+                    </button>
+                    <button onpointerdown="moveShieldStep(-12)" class="arcade-btn bg-slate-800 border-2 border-cyan-400 text-white font-black px-6 py-3 rounded-2xl text-lg">
+                        يسار ⬅️
+                    </button>
+                </div>
+
+                <!-- شريط التغذية الراجعة الفورية -->
+                <div id="arcade-toast" class="mt-4 min-h-[48px] bg-slate-800 border border-slate-700 rounded-2xl px-4 py-2.5 text-center font-extrabold text-sm sm:text-base text-cyan-200 flex items-center justify-center">
+                    💡 تذكر: المؤسسات الاجتماعية تعلمنا عدم نشر الشائعات واستخدام الإنترنت لنشر الخير والمعرفة.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. المرحلة الثانية: مختبر بناء الإرشادات (المدرسة الذكية) ==================== -->
+        <section id="screen-stage-2" class="hidden animate-pop">
+            <div class="bg-slate-900/95 border-4 border-amber-400 rounded-3xl p-6 sm:p-8 shadow-2xl max-w-4xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 font-black px-3.5 py-1 rounded-full text-xs sm:text-sm">
+                        🏫 مبنى المدرسة الذكية • مختبر بناء الإرشادات
+                    </span>
+                    <span id="builder-counter" class="font-black text-amber-300 text-sm">
+                        اللوحة 1 من 4
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">أصلح لوحة الإرشادات الذكية في المدرسة!</h2>
+                <p class="text-slate-300 font-bold text-sm sm:text-base mb-6">
+                    اضغط على البطاقات المضيئة بالترتيب الصحيح لإكمال الجملة وإضاءة دائرة الطاقة في المدرسة:
+                </p>
+
+                <!-- شاشة عرض الجملة قيد البناء -->
+                <div id="builder-board" class="bg-slate-950 border-4 border-cyan-500/60 rounded-3xl p-6 mb-6 min-h-[140px] flex flex-col justify-between shadow-inner">
+                    <div class="text-xs font-extrabold text-cyan-400 mb-2 flex items-center justify-between">
+                        <span>🖥️ شاشة الإرشادات الرقمية:</span>
+                        <button onclick="resetCurrentSentence()" class="text-rose-400 hover:text-rose-300 underline">
+                            🔄 مسح وإعادة المحاولة
+                        </button>
+                    </div>
+
+                    <div id="sentence-slots" class="flex flex-wrap items-center gap-2.5 my-2 min-h-[52px]">
+                        <!-- الكلمات المختارة تظهر هنا -->
+                    </div>
+
+                    <div class="text-xs text-slate-400 font-bold mt-2" id="builder-hint"></div>
+                </div>
+
+                <!-- بنك الكلمات / العبارات المضيئة -->
+                <div class="mb-6">
+                    <div class="text-sm font-black text-amber-300 mb-3">✨ اضغط على العبارات بالترتيب لتكوين الجملة:</div>
+                    <div id="word-bank" class="flex flex-wrap gap-3 justify-center"></div>
+                </div>
+
+                <!-- التغذية الراجعة وزر التالي -->
+                <div id="builder-feedback" class="hidden rounded-2xl p-4 mb-5 font-extrabold text-center text-base sm:text-lg"></div>
+
+                <div class="text-center">
+                    <button id="builder-next-btn" onclick="nextBuilderSentence()" class="hidden arcade-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg px-8 py-3.5 rounded-2xl">
+                        اللوحة التالية ⬅️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. المرحلة الثالثة: مهمة الطوارئ الرقمية (ساحة المدينة) ==================== -->
+        <section id="screen-stage-3" class="hidden animate-pop">
+            <div class="bg-slate-900/95 border-4 border-emerald-400 rounded-3xl p-6 sm:p-8 shadow-2xl max-w-4xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-black px-3.5 py-1 rounded-full text-xs sm:text-sm">
+                        🚨 ساحة المدينة • مهمة الطوارئ الرقمية
+                    </span>
+                    <span id="emergency-counter" class="font-black text-emerald-300 text-sm">
+                        بلاغ طوارئ 1 من 3
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">أجب على نداء الاستغاثة وأنقذ سكان المدينة!</h2>
+                <p class="text-slate-300 font-bold text-sm sm:text-base mb-6">
+                    اقرأ البلاغ الوارد على شاشة المدينة، ثم اختر الحل الصحيح المعتمد على دور المؤسسات الاجتماعية:
+                </p>
+
+                <!-- شاشة البلاغ العاجل -->
+                <div id="emergency-screen" class="bg-gradient-to-br from-rose-950/90 to-slate-900 border-4 border-rose-500 rounded-3xl p-6 mb-6 relative overflow-hidden">
+                    <div class="flex items-center gap-2 text-rose-400 font-black text-xs sm:text-sm mb-2">
+                        <span class="animate-ping inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <span>بلاغ رقمي عاجل من سكان المدينة</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div id="emergency-emoji" class="text-6xl shrink-0">📢</div>
+                        <p id="emergency-text" class="text-lg sm:text-2xl font-black text-white leading-relaxed text-center sm:text-right"></p>
+                    </div>
+                </div>
+
+                <!-- خيارات الإنقاذ -->
+                <div id="emergency-options" class="space-y-3 mb-6"></div>
+
+                <!-- نتيجة التدخل -->
+                <div id="emergency-feedback" class="hidden rounded-2xl p-4 mb-5 font-extrabold text-base sm:text-lg text-center"></div>
+
+                <div class="text-center">
+                    <button id="emergency-next-btn" onclick="nextEmergency()" class="hidden arcade-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-lg px-8 py-3.5 rounded-2xl">
+                        البلاغ التالي ⬅️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. شاشة النصر ووسام "حارس الوعي الرقمي" ==================== -->
+        <section id="screen-victory" class="hidden animate-pop max-w-3xl mx-auto">
+            <div id="victory-badge-card" class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 border-8 border-double border-amber-400 rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
+                <!-- رسم SVG للمدينة المضيئة بعد الإنقاذ -->
+                <div class="text-6xl sm:text-7xl mb-3 animate-float">🏆🌟🏙️</div>
+
+                <span class="bg-amber-400 text-slate-950 font-black px-4 py-1 rounded-full text-xs sm:text-sm">
+                    الصف الخامس الابتدائي • تكنولوجيا المعلومات والاتصالات
+                </span>
+
+                <h2 class="text-3xl sm:text-4xl font-black text-amber-300 mt-4 mb-2">
+                    وسام حارس الوعي الرقمي!
+                </h2>
+                <p class="text-slate-200 font-bold text-lg">
+                    تهانينا يا بطل! لقد أنقذت المدينة الرقمية بنجاح، ويُمنح هذا الوسام إلى:
+                </p>
+
+                <div class="my-5 py-3.5 px-8 bg-white/10 border-2 border-cyan-400 rounded-2xl inline-block min-w-[260px]">
+                    <span id="victory-hero-icon" class="text-3xl ml-2">🦸‍♂️</span>
+                    <span id="victory-hero-name" class="text-2xl sm:text-3xl font-black text-white">حارس المدينة الرقمية</span>
+                </div>
+
+                <p class="text-slate-300 font-bold text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+                    لإتقانه درس <span class="text-cyan-300 font-black">"المؤسسات الاجتماعية والوعي الرقمي"</span>، وتعاونه مع <span class="text-amber-300 font-black">المدارس</span> و<span class="text-emerald-300 font-black">وسائل الإعلام</span> لنشر الخير والمعرفة ومحاربة الشائعات.
+                </p>
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+                    <div class="bg-amber-500/20 border-2 border-amber-400 px-5 py-2.5 rounded-2xl font-black text-amber-300">
+                        ⭐ مجموع النقاط: <span id="victory-score" class="text-xl">0</span> نقطة
+                    </div>
+                    <div class="bg-emerald-500/20 border-2 border-emerald-400 px-5 py-2.5 rounded-2xl font-black text-emerald-300">
+                        🛡️ الرتبة: سفير الوعي الرقمي
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-4 no-print">
+                    <button onclick="window.print()" class="arcade-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                        <span>🖨️ طباعة الوسام</span>
+                    </button>
+                    <button onclick="resetFullGame()" class="arcade-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                        <span>🔄 العب المغامرة مرة أخرى</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==================== نظام المؤثرات الصوتية المدمج (Web Audio API) ====================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.13, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playClick() { playTone(480, 'sine', 0.08, 0); }
+        function playSuccess() {
+            playTone(523.25, 'sine', 0.13, 0);
+            playTone(659.25, 'sine', 0.13, 0.09);
+            playTone(783.99, 'sine', 0.25, 0.18);
+        }
+        function playError() {
+            playTone(220, 'sawtooth', 0.16, 0);
+            playTone(165, 'sawtooth', 0.24, 0.14);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playClick();
+        }
+
+        // ==================== مؤثر قصاصات الاحتفال (Canvas Confetti) ====================
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#38bdf8', '#fbbf24', '#34d399', '#f472b6', '#a78bfa'];
+            const pieces = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 9 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 4 + 2.5,
+                speedX: (Math.random() - 0.5) * 3,
+                angle: Math.random() * 360
+            }));
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += 4;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 115) requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
+
+        // ==================== حالة اللعبة العامة ====================
+        let heroAvatar = '🦸‍♂️';
+        let heroName = 'حارس المدينة الرقمية';
+        let totalScore = 0;
+        let completedStages = { 1: false, 2: false, 3: false };
+
+        function addScore(pts) {
+            totalScore += pts;
+            document.getElementById('hud-score').textContent = totalScore;
+            document.getElementById('victory-score').textContent = totalScore;
+        }
+
+        function selectAvatar(emoji, title, btnEl) {
+            playClick();
+            heroAvatar = emoji;
+            document.querySelectorAll('.avatar-choice').forEach(b => {
+                b.className = "avatar-choice p-3 rounded-2xl border-2 border-slate-600 bg-slate-900/60 hover:border-cyan-400 flex flex-col items-center gap-1 transition";
+            });
+            btnEl.className = "avatar-choice p-3 rounded-2xl border-3 border-amber-400 bg-amber-500/20 flex flex-col items-center gap-1 transition scale-105";
+        }
+
+        function hideAllScreens() {
+            stopArcadeLoop();
+            ['screen-start', 'screen-map', 'screen-stage-1', 'screen-stage-2', 'screen-stage-3', 'screen-victory']
+                .forEach(id => document.getElementById(id).classList.add('hidden'));
+        }
+
+        function startAdventure() {
+            getAudioCtx();
+            playSuccess();
+            const inputName = document.getElementById('hero-name-input').value.trim();
+            heroName = inputName || "حارس المدينة الرقمية";
+
+            document.getElementById('hud-avatar').textContent = heroAvatar;
+            document.getElementById('hud-hero-name').textContent = heroName;
+            document.getElementById('victory-hero-icon').textContent = heroAvatar;
+            document.getElementById('victory-hero-name').textContent = heroName;
+
+            showMapScreen();
+        }
+
+        function showMapScreen() {
+            playClick();
+            hideAllScreens();
+            document.getElementById('screen-map').classList.remove('hidden');
+
+            // تحديث حالة المباني المكتملة على الخريطة
+            [1, 2, 3].forEach(num => {
+                if (completedStages[num]) {
+                    const badge = document.getElementById(`badge-stage-${num}`);
+                    badge.className = "absolute top-3 left-3 bg-emerald-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full";
+                    badge.textContent = "تم الإنقاذ ✅";
+                }
+            });
+
+            if (completedStages[1] && completedStages[2] && completedStages[3]) {
+                document.getElementById('map-victory-bar').classList.remove('hidden');
+            }
+        }
+
+        function openStage(stageNum) {
+            playClick();
+            hideAllScreens();
+            document.getElementById(`screen-stage-${stageNum}`).classList.remove('hidden');
+
+            if (stageNum === 1) {
+                resetArcadeUI();
+            } else if (stageNum === 2) {
+                initBuilderStage();
+            } else if (stageNum === 3) {
+                initEmergencyStage();
+            }
+        }
+
+        function markStageCompleted(stageNum) {
+            if (!completedStages[stageNum]) {
+                completedStages[stageNum] = true;
+                addScore(30);
+            }
+            launchConfetti();
+        }
+
+        // ==================== المرحلة 1: لعبة الأركيد "صائد الشائعات" ====================
+        const arcadeMessages = [
+            { text: "نشر الخير والمعرفة", icon: "🌱", good: true },
+            { text: "إرشادات الحماية الرقمية", icon: "🛡️", good: true },
+            { text: "حملة توعية من المدرسة", icon: "🏫", good: true },
+            { text: "نحافظ على أنفسنا والآخرين", icon: "🤝", good: true },
+            { text: "شائعة غير مؤكدة", icon: "🦠", good: false },
+            { text: "معلومة خاطئة ومضللة", icon: "🚫", good: false },
+            { text: "خبر كاذب على الإنترنت", icon: "💣", good: false }
+        ];
+
+        let arcadeRunning = false;
+        let arcadeAnimId = null;
+        let spawnTimer = null;
+        let shieldX = 50; // نسبة مئوية من عرض الساحة
+        let fallingItems = [];
+        let caughtCount = 0;
+        let livesCount = 3;
+
+        function resetArcadeUI() {
+            stopArcadeLoop();
+            caughtCount = 0;
+            livesCount = 3;
+            shieldX = 50;
+            fallingItems = [];
+            document.getElementById('falling-items-layer').innerHTML = '';
+            document.getElementById('player-shield').style.left = '50%';
+            document.getElementById('arcade-caught').textContent = '0';
+            document.getElementById('arcade-lives').innerHTML = '<span>❤️</span><span>❤️</span><span>❤️</span>';
+            document.getElementById('arcade-overlay').classList.remove('hidden');
+            document.getElementById('arcade-overlay-title').textContent = "حرك درع الوعي الرقمي!";
+            document.getElementById('arcade-overlay-desc').innerHTML = "حرك الدرع يميناً ويساراً (بالماوس أو اللمس أو أزرار الأسهم) لالتقاط <strong>6 رسائل إيجابية</strong> وتفادي الشائعات والمعلومات الخاطئة!";
+        }
+
+        function startArcadeGame() {
+            playClick();
+            caughtCount = 0;
+            livesCount = 3;
+            fallingItems = [];
+            document.getElementById('falling-items-layer').innerHTML = '';
+            document.getElementById('arcade-caught').textContent = '0';
+            document.getElementById('arcade-lives').innerHTML = '<span>❤️</span><span>❤️</span><span>❤️</span>';
+            document.getElementById('arcade-overlay').classList.add('hidden');
+
+            arcadeRunning = true;
+            spawnFallingItem();
+            spawnTimer = setInterval(spawnFallingItem, 1500);
+            arcadeAnimId = requestAnimationFrame(updateArcadeLoop);
+        }
+
+        function stopArcadeLoop() {
+            arcadeRunning = false;
+            clearInterval(spawnTimer);
+            cancelAnimationFrame(arcadeAnimId);
+        }
+
+        function spawnFallingItem() {
+            if (!arcadeRunning) return;
+            const arena = document.getElementById('arcade-arena');
+            const template = arcadeMessages[Math.floor(Math.random() * arcadeMessages.length)];
+            const el = document.createElement('div');
+            el.className = `falling-item px-3 py-2 rounded-2xl border-2 font-black text-xs sm:text-sm shadow-lg flex items-center gap-1.5 whitespace-nowrap ${
+                template.good
+                    ? 'bg-emerald-500 text-slate-950 border-white'
+                    : 'bg-rose-600 text-white border-amber-300'
+            }`;
+            el.innerHTML = `<span class="text-base sm:text-lg">${template.icon}</span><span>${template.text}</span>`;
+
+            const xPercent = Math.random() * 76 + 12; // بين 12% و 88%
+            el.style.left = `${xPercent}%`;
+            el.style.top = '-45px';
+            document.getElementById('falling-items-layer').appendChild(el);
+
+            fallingItems.push({
+                el,
+                x: xPercent,
+                y: -45,
+                speed: Math.random() * 1.1 + 1.8,
+                good: template.good,
+                text: template.text
+            });
+        }
+
+        function updateArcadeLoop() {
+            if (!arcadeRunning) return;
+            const arena = document.getElementById('arcade-arena');
+            const arenaHeight = arena.clientHeight;
+            const shieldY = arenaHeight - 72;
+
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.y += item.speed;
+                item.el.style.top = `${item.y}px`;
+
+                // فحص التصادم مع الدرع
+                const hitY = item.y >= shieldY - 22 && item.y <= shieldY + 35;
+                const hitX = Math.abs(item.x - shieldX) <= 16;
+
+                if (hitY && hitX) {
+                    item.el.remove();
+                    fallingItems.splice(i, 1);
+
+                    if (item.good) {
+                        playSuccess();
+                        caughtCount++;
+                        addScore(10);
+                        document.getElementById('arcade-caught').textContent = caughtCount;
+                        document.getElementById('arcade-toast').innerHTML = `✅ أحسنت! التقطت: <strong>${item.text}</strong> (+10 نقاط)`;
+
+                        if (caughtCount >= 6) {
+                            winArcadeStage();
+                            return;
+                        }
+                    } else {
+                        playError();
+                        livesCount--;
+                        arena.classList.add('animate-shake');
+                        setTimeout(() => arena.classList.remove('animate-shake'), 380);
+                        document.getElementById('arcade-lives').innerHTML = '<span>❤️</span>'.repeat(Math.max(0, livesCount));
+                        document.getElementById('arcade-toast').innerHTML = `⚠️ انتبه! اصطدمت بـ <strong>${item.text}</strong> — تجنب الشائعات والمعلومات الخاطئة!`;
+
+                        if (livesCount <= 0) {
+                            loseArcadeStage();
+                            return;
+                        }
+                    }
+                    continue;
+                }
+
+                // إزالة العنصر إذا خرج من أسفل الشاشة
+                if (item.y > arenaHeight + 30) {
+                    item.el.remove();
+                    fallingItems.splice(i, 1);
+                }
+            }
+
+            arcadeAnimId = requestAnimationFrame(updateArcadeLoop);
+        }
+
+        function winArcadeStage() {
+            stopArcadeLoop();
+            playSuccess();
+            markStageCompleted(1);
+
+            const overlay = document.getElementById('arcade-overlay');
+            overlay.classList.remove('hidden');
+            overlay.innerHTML = `
+                <div class="text-6xl mb-3">📡✨</div>
+                <h3 class="text-2xl sm:text-3xl font-black text-emerald-300 mb-2">تم تأمين برج البث الإعلامي بنجاح!</h3>
+                <p class="text-slate-200 font-bold max-w-md mb-6">
+                    رائع يا ${heroName}! لقد أثبتَّ أن وسائل الإعلام والوعي الرقمي ينشران الخير والمعرفة ويمنعان الشائعات.
+                </p>
+                <div class="flex flex-wrap gap-3 justify-center">
+                    <button onclick="openStage(2)" class="arcade-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-lg px-7 py-3.5 rounded-2xl">
+                        انتقل إلى المدرسة الذكية 🏫⬅️
+                    </button>
+                    <button onclick="showMapScreen()" class="arcade-btn bg-slate-700 text-white font-black text-base px-5 py-3.5 rounded-2xl">
+                        العودة للخريطة 🗺️
+                    </button>
+                </div>
+            `;
+        }
+
+        function loseArcadeStage() {
+            stopArcadeLoop();
+            const overlay = document.getElementById('arcade-overlay');
+            overlay.classList.remove('hidden');
+            overlay.innerHTML = `
+                <div class="text-6xl mb-3">🛡️💪</div>
+                <h3 class="text-2xl sm:text-3xl font-black text-amber-300 mb-2">حاول مرة أخرى يا بطل!</h3>
+                <p class="text-slate-200 font-bold max-w-md mb-6">
+                    تذكر: التقط الرسائل الخضراء (الخير والمعرفة والإرشادات) وتجنب الشائعات الحمراء!
+                </p>
+                <button onclick="startArcadeGame()" class="arcade-btn bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-lg px-8 py-3.5 rounded-2xl">
+                    إعادة المحاولة 🔄
+                </button>
+            `;
+        }
+
+        // تحريك الدرع بالماوس واللمس ولوحة المفاتيح
+        const arenaEl = document.getElementById('arcade-arena');
+        function updateShieldFromClientX(clientX) {
+            if (!arcadeRunning) return;
+            const rect = arenaEl.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            const pct = Math.max(10, Math.min(90, (relX / rect.width) * 100));
+            shieldX = pct;
+            document.getElementById('player-shield').style.left = `${shieldX}%`;
+        }
+
+        arenaEl.addEventListener('mousemove', e => updateShieldFromClientX(e.clientX));
+        arenaEl.addEventListener('touchmove', e => {
+            if (e.touches.length > 0) updateShieldFromClientX(e.touches[0].clientX);
+        }, { passive: true });
+
+        function moveShieldStep(delta) {
+            if (!arcadeRunning) return;
+            shieldX = Math.max(10, Math.min(90, shieldX + delta));
+            document.getElementById('player-shield').style.left = `${shieldX}%`;
+        }
+
+        document.addEventListener('keydown', e => {
+            if (!arcadeRunning) return;
+            if (e.key === 'ArrowRight') moveShieldStep(7);
+            if (e.key === 'ArrowLeft') moveShieldStep(-7);
+        });
+
+        // ==================== المرحلة 2: مختبر بناء الإرشادات (المدرسة الذكية) ====================
+        const builderSentences = [
+            {
+                hint: "تلميح: ما هو مفهوم المؤسسات الاجتماعية؟",
+                chunks: ["المؤسسات الاجتماعية", "تهدف إلى نشر", "الوعي الرقمي", "وتقديم إرشادات للمجتمع"]
+            },
+            {
+                hint: "تلميح: كيف نحمي أنفسنا ومن حولنا أثناء استخدام التكنولوجيا؟",
+                chunks: ["تعلّمنا كيف نحافظ", "على أنفسنا", "وعلى الآخرين", "أثناء استخدام التكنولوجيا"]
+            },
+            {
+                hint: "تلميح: موقفنا من الشائعات والأخبار غير الصحيحة:",
+                chunks: ["تؤكد على أهمية", "عدم نشر الشائعات", "أو المعلومات الخاطئة"]
+            },
+            {
+                hint: "تلميح: ما أبرز الأمثلة على المؤسسات الاجتماعية في الدرس؟",
+                chunks: ["من أمثلة المؤسسات الاجتماعية", "المدارس", "ووسائل الإعلام", "لنشر الخير والمعرفة"]
+            }
+        ];
+
+        let currentBuilderIdx = 0;
+        let selectedChunks = [];
+        let shuffledBank = [];
+
+        function initBuilderStage() {
+            currentBuilderIdx = 0;
+            renderBuilderSentence();
+        }
+
+        function renderBuilderSentence() {
+            const item = builderSentences[currentBuilderIdx];
+            selectedChunks = [];
+            shuffledBank = item.chunks.map((text, idx) => ({ id: idx, text, used: false }))
+                .sort(() => Math.random() - 0.5);
+
+            document.getElementById('builder-counter').textContent = `اللوحة ${currentBuilderIdx + 1} من ${builderSentences.length}`;
+            document.getElementById('builder-hint').textContent = item.hint;
+            document.getElementById('builder-feedback').classList.add('hidden');
+            document.getElementById('builder-next-btn').classList.add('hidden');
+
+            updateBuilderUI();
+        }
+
+        function updateBuilderUI() {
+            const slotsEl = document.getElementById('sentence-slots');
+            const bankEl = document.getElementById('word-bank');
+
+            if (selectedChunks.length === 0) {
+                slotsEl.innerHTML = `<span class="text-slate-500 font-bold text-sm">اضغط على العبارات بالأسفل لتركيب الجملة هنا...</span>`;
+            } else {
+                slotsEl.innerHTML = selectedChunks.map(c => `
+                    <span class="bg-cyan-500 text-slate-950 font-black px-4 py-2 rounded-xl text-sm sm:text-base shadow animate-pop">
+                        ${c.text}
+                    </span>
+                `).join('');
+            }
+
+            bankEl.innerHTML = shuffledBank.map(c => `
+                <button onclick="pickChunk(${c.id})" ${c.used ? 'disabled' : ''}
+                    class="arcade-btn px-4 py-3 rounded-2xl font-black text-sm sm:text-base transition ${
+                        c.used
+                            ? 'bg-slate-800 text-slate-600 border border-slate-700 opacity-40 cursor-not-allowed'
+                            : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-2 border-white'
+                    }">
+                    ${c.text}
+                </button>
+            `).join('');
+        }
+
+        function pickChunk(id) {
+            const chunkObj = shuffledBank.find(c => c.id === id);
+            if (!chunkObj || chunkObj.used) return;
+
+            playClick();
+            chunkObj.used = true;
+            selectedChunks.push(chunkObj);
+            updateBuilderUI();
+
+            const targetChunks = builderSentences[currentBuilderIdx].chunks;
+            if (selectedChunks.length === targetChunks.length) {
+                checkBuilderSentence();
+            }
+        }
+
+        function resetCurrentSentence() {
+            playClick();
+            selectedChunks = [];
+            shuffledBank.forEach(c => c.used = false);
+            document.getElementById('builder-feedback').classList.add('hidden');
+            updateBuilderUI();
+        }
+
+        function checkBuilderSentence() {
+            const targetChunks = builderSentences[currentBuilderIdx].chunks;
+            const isCorrect = selectedChunks.every((c, idx) => c.text === targetChunks[idx]);
+            const fb = document.getElementById('builder-feedback');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSuccess();
+                addScore(15);
+                fb.className = "rounded-2xl p-4 mb-5 font-extrabold text-center text-base sm:text-lg bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 animate-pop";
+                fb.innerHTML = "🌟 ممتاز! تم تركيب لوحة الإرشادات بنجاح (+15 نقطة)";
+
+                const nextBtn = document.getElementById('builder-next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = currentBuilderIdx === builderSentences.length - 1
+                    ? "انتقل إلى ساحة طوارئ المدينة 🚨⬅️"
+                    : "اللوحة التالية ⬅️";
+            } else {
+                playError();
+                document.getElementById('builder-board').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('builder-board').classList.remove('animate-shake'), 380);
+                fb.className = "rounded-2xl p-4 mb-5 font-extrabold text-center text-base sm:text-lg bg-rose-500/20 border-2 border-rose-400 text-rose-300 animate-pop";
+                fb.innerHTML = "❌ الترتيب غير صحيح! اضغط (مسح وإعادة المحاولة) ورتب العبارات من البداية.";
+            }
+        }
+
+        function nextBuilderSentence() {
+            if (currentBuilderIdx < builderSentences.length - 1) {
+                currentBuilderIdx++;
+                renderBuilderSentence();
+            } else {
+                markStageCompleted(2);
+                openStage(3);
+            }
+        }
+
+        // ==================== المرحلة 3: مهمة الطوارئ الرقمية (ساحة المدينة) ====================
+        const emergencies = [
+            {
+                emoji: "😱",
+                text: "انتشرت رسالة غريبة بين تلاميذ المدرسة تحذر من معلومة غير صحيحة وتسبب القلق للجميع! كيف تتصرف المؤسسات الاجتماعية؟",
+                options: [
+                    "تقدم المدرسة ووسائل الإعلام حملات وإرشادات توضح أهمية عدم نشر الشائعات أو المعلومات الخاطئة.",
+                    "نعيد إرسال الرسالة لكل أصدقائنا دون التأكد منها.",
+                    "نتجاهل الأمر ولا ننشر أي إرشادات للتلاميذ."
+                ],
+                correct: 0,
+                feedback: "أحسنت! تساعدنا المؤسسات الاجتماعية من خلال الحملات والإرشادات على عدم نشر الشائعات أو المعلومات الخاطئة."
+            },
+            {
+                emoji: "🛡️",
+                text: "تلاميذ الصف الخامس بدأوا استخدام الأجهزة الذكية بكثرة ويحتاجون لمعرفة قواعد الأمان الرقمي. ما دور المدرسة هنا؟",
+                options: [
+                    "منع التلاميذ من التعلم نهائياً.",
+                    "تقديم إرشادات تعلمهم كيف يحافظون على أنفسهم وعلى الآخرين أثناء استخدام التكنولوجيا.",
+                    "تشجيعهم على مشاركة بياناتهم الشخصية مع الغرباء."
+                ],
+                correct: 1,
+                feedback: "رائع يا بطل! تعلّمنا المؤسسات الاجتماعية كيف نحافظ على أنفسنا وعلى الآخرين أثناء استخدام التكنولوجيا."
+            },
+            {
+                emoji: "🌟",
+                text: "نريد استثمار شبكة الإنترنت في مشروع مفيد يخدم مجتمعنا. بماذا تشجعنا المؤسسات الاجتماعية؟",
+                options: [
+                    "استخدام الإنترنت للسخرية من الآخرين.",
+                    "إضاعة الوقت في نشر أخبار غير موثوقة.",
+                    "استخدام الإنترنت لنشر الخير والمعرفة النافعة."
+                ],
+                correct: 2,
+                feedback: "ممتاز! تشجعنا المؤسسات الاجتماعية (مثل المدارس ووسائل الإعلام) على استخدام الإنترنت لنشر الخير والمعرفة."
+            }
+        ];
+
+        let currentEmergencyIdx = 0;
+        let emergencyAnswered = false;
+
+        function initEmergencyStage() {
+            currentEmergencyIdx = 0;
+            renderEmergency();
+        }
+
+        function renderEmergency() {
+            emergencyAnswered = false;
+            const item = emergencies[currentEmergencyIdx];
+            document.getElementById('emergency-counter').textContent = `بلاغ طوارئ ${currentEmergencyIdx + 1} من ${emergencies.length}`;
+            document.getElementById('emergency-emoji').textContent = item.emoji;
+            document.getElementById('emergency-text').textContent = item.text;
+            document.getElementById('emergency-feedback').classList.add('hidden');
+            document.getElementById('emergency-next-btn').classList.add('hidden');
+
+            const optContainer = document.getElementById('emergency-options');
+            optContainer.innerHTML = item.options.map((opt, idx) => `
+                <button onclick="checkEmergency(${idx})" id="em-opt-${idx}"
+                    class="w-full text-right p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 font-extrabold text-white text-base sm:text-lg transition flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center justify-center font-black shrink-0">${idx + 1}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkEmergency(selectedIdx) {
+            if (emergencyAnswered) return;
+            emergencyAnswered = true;
+
+            const item = emergencies[currentEmergencyIdx];
+            const fb = document.getElementById('emergency-feedback');
+            fb.classList.remove('hidden');
+
+            const chosenBtn = document.getElementById(`em-opt-${selectedIdx}`);
+            const correctBtn = document.getElementById(`em-opt-${item.correct}`);
+
+            if (selectedIdx === item.correct) {
+                playSuccess();
+                addScore(20);
+                chosenBtn.className = "w-full text-right p-4 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 font-black text-emerald-200 text-base sm:text-lg flex items-center gap-3";
+                fb.className = "rounded-2xl p-4 mb-5 font-extrabold text-base sm:text-lg text-center bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 animate-pop";
+                fb.innerHTML = `✅ ${item.feedback} (+20 نقطة)`;
+            } else {
+                playError();
+                chosenBtn.className = "w-full text-right p-4 rounded-2xl bg-rose-500/25 border-2 border-rose-400 font-bold text-rose-200 text-base sm:text-lg flex items-center gap-3 animate-shake";
+                correctBtn.className = "w-full text-right p-4 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 font-black text-emerald-200 text-base sm:text-lg flex items-center gap-3";
+                fb.className = "rounded-2xl p-4 mb-5 font-extrabold text-base sm:text-lg text-center bg-amber-500/20 border-2 border-amber-400 text-amber-200 animate-pop";
+                fb.innerHTML = `💡 الحل الصحيح موضح باللون الأخضر: ${item.feedback}`;
+            }
+
+            const nextBtn = document.getElementById('emergency-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentEmergencyIdx === emergencies.length - 1
+                ? "استلم وسام حارس الوعي الرقمي 🏆"
+                : "البلاغ التالي ⬅️";
+        }
+
+        function nextEmergency() {
+            if (currentEmergencyIdx < emergencies.length - 1) {
+                currentEmergencyIdx++;
+                renderEmergency();
+            } else {
+                markStageCompleted(3);
+                showVictoryScreen();
+            }
+        }
+
+        function showVictoryScreen() {
+            playSuccess();
+            hideAllScreens();
+            document.getElementById('screen-victory').classList.remove('hidden');
+            launchConfetti();
+        }
+
+        function resetFullGame() {
+            totalScore = 0;
+            completedStages = { 1: false, 2: false, 3: false };
+            document.getElementById('hud-score').textContent = '0';
+            document.getElementById('map-victory-bar').classList.add('hidden');
+            [1, 2, 3].forEach(num => {
+                const badge = document.getElementById(`badge-stage-${num}`);
+                badge.className = "absolute top-3 left-3 bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full";
+                badge.textContent = "مفتوح ⚡";
+            });
+            hideAllScreens();
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

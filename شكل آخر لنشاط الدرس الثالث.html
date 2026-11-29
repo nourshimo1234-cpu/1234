@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نشاط الدرس الثالث: المؤسسات الاجتماعية والوعي الرقمي | الصف الخامس الابتدائي</title>
+    <!-- خط القاهرة العربي مع بدائل محلية مريحة للقراءة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ecfeff 0%, #fef9c3 50%, #f3e8ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* تأثيرات ثلاثية الأبعاد للبطاقات القابلة للقلب */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.75rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* حركات تفاعلية مبهجة */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.88); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* أزرار بارزة مبهجة للأطفال */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* إعدادات الطباعة لملصق التوعية والشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #poster-print-area, #poster-print-area * {
+                visibility: visible;
+            }
+            #poster-print-area {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                margin: 0;
+                padding: 2rem;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-14">
+
+    <!-- ==================== الشريط العلوي الثابت ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-teal-400">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- عنوان الدرس والصف -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-600 text-white flex items-center justify-center text-2xl shadow-md">
+                    🏫
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold text-teal-700 bg-teal-100 px-3 py-0.5 rounded-full">الصف الخامس الابتدائي • الدرس الثالث</span>
+                    <h1 class="text-lg sm:text-xl font-black text-slate-800">المؤسسات الاجتماعية والوعي الرقمي</h1>
+                </div>
+            </div>
+
+            <!-- عداد النجوم وزر الصوت -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-400 px-4 py-1.5 rounded-2xl shadow-sm">
+                    <span class="text-xl animate-pulse">⭐</span>
+                    <span class="font-black text-amber-800 text-lg" id="score-display">0</span>
+                    <span class="text-xs font-bold text-amber-700">نقطة</span>
+                </div>
+
+                <button id="sound-toggle" onclick="toggleSound()" title="تشغيل / كتم الصوت"
+                    class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 flex items-center justify-center text-xl transition">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التنقل بين مراحل النشاط الثلاث -->
+        <div class="max-w-5xl mx-auto px-4 pb-3">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs sm:text-sm font-black">
+                <button onclick="goToStage(1)" id="nav-stage-1" class="py-2.5 px-2 rounded-2xl bg-teal-600 text-white shadow transition flex items-center justify-center gap-1.5">
+                    <span>1️⃣ استكشف الدرس</span>
+                </button>
+                <button onclick="goToStage(2)" id="nav-stage-2" class="py-2.5 px-2 rounded-2xl bg-slate-200 text-slate-700 hover:bg-slate-300 transition flex items-center justify-center gap-1.5">
+                    <span>2️⃣ فرز الرسائل الرقمية</span>
+                </button>
+                <button onclick="goToStage(3)" id="nav-stage-3" class="py-2.5 px-2 rounded-2xl bg-slate-200 text-slate-700 hover:bg-slate-300 transition flex items-center justify-center gap-1.5">
+                    <span>3️⃣ صانع حملة التوعية</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- حاوية قصاصات الاحتفال المرسومة محلياً -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- ==================== المحتوى الرئيسي للنشاط ==================== -->
+    <main class="max-w-5xl mx-auto px-4 mt-6">
+
+        <!-- ==================== المرحلة الأولى: استكشف الدرس (بطاقات تفاعلية) ==================== -->
+        <section id="stage-1" class="stage-section animate-pop">
+            <!-- مقدمة ترحيبية شائقة -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-teal-400 mb-6">
+                <div class="flex flex-col md:flex-row items-center gap-5">
+                    <div class="w-24 h-24 shrink-0 rounded-3xl bg-gradient-to-br from-teal-400 to-emerald-500 text-white flex items-center justify-center text-5xl shadow-lg animate-float">
+                        📡
+                    </div>
+                    <div class="text-center md:text-right space-y-2 flex-1">
+                        <span class="inline-block bg-teal-100 text-teal-800 font-extrabold px-3 py-1 rounded-full text-xs">
+                            ✨ رحلة الاستكشاف الرقمي
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-800">من يساعدنا لنكون آمنين وواعين على الإنترنت؟</h2>
+                        <p class="text-slate-600 text-base sm:text-lg font-bold leading-relaxed">
+                            اضغط على البطاقات الأربع بالأسفل لتكتشف مفهوم <span class="text-teal-600 font-black">المؤسسات الاجتماعية</span>، ودورها الرائع في حياتنا الرقمية، وأهم الأمثلة عليها!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- شريط تقدم إتمام الاستكشاف -->
+                <div class="mt-6 bg-slate-100 p-4 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between text-sm font-black mb-2">
+                        <span class="text-slate-700">تقدم الاستكشاف:</span>
+                        <span id="explore-progress-text" class="text-teal-700">تم فتح 0 من 4 بطاقات</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="explore-progress-bar" class="h-full bg-gradient-to-l from-teal-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شبكة البطاقات التفاعلية الأربع القابلة للقلب -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- البطاقة 1: مفهوم المؤسسات الاجتماعية -->
+                <div class="flip-card h-72 cursor-pointer perspective-1000" onclick="flipCard(this, 0)">
+                    <div class="flip-card-inner shadow-xl rounded-3xl">
+                        <!-- الوجه الأمامي -->
+                        <div class="flip-card-front bg-gradient-to-br from-cyan-500 to-blue-600 text-white p-6 flex flex-col items-center justify-center text-center border-b-8 border-blue-800">
+                            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl mb-3">🏛️</div>
+                            <span class="text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full mb-2">البطاقة الأولى</span>
+                            <h3 class="text-2xl font-black mb-3">مفهوم المؤسسات الاجتماعية</h3>
+                            <span class="bg-white text-blue-700 font-black text-xs px-4 py-2 rounded-full shadow">اضغط لقلب البطاقة ✨</span>
+                        </div>
+                        <!-- الوجه الخلفي -->
+                        <div class="flip-card-back bg-white p-6 flex flex-col items-center justify-center text-center border-4 border-cyan-500">
+                            <span class="text-xs font-extrabold bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full mb-3">المفهوم</span>
+                            <p class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed">
+                                هي مؤسسات تهدف إلى <span class="text-cyan-600 underline decoration-wavy">نشر الوعي الرقمي</span> وتقديم <span class="text-indigo-600 underline decoration-wavy">إرشادات للمجتمع</span>.
+                            </p>
+                            <div class="mt-4 text-emerald-600 font-extrabold text-sm">✅ تم الاستكشاف (+10 نقاط)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- البطاقة 2: الدور الأول (الحملات والإرشادات) -->
+                <div class="flip-card h-72 cursor-pointer perspective-1000" onclick="flipCard(this, 1)">
+                    <div class="flip-card-inner shadow-xl rounded-3xl">
+                        <!-- الوجه الأمامي -->
+                        <div class="flip-card-front bg-gradient-to-br from-amber-400 to-orange-500 text-white p-6 flex flex-col items-center justify-center text-center border-b-8 border-orange-700">
+                            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl mb-3">📢</div>
+                            <span class="text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full mb-2">البطاقة الثانية</span>
+                            <h3 class="text-2xl font-black mb-3">الدور الأول: الحملات والإرشادات</h3>
+                            <span class="bg-white text-orange-600 font-black text-xs px-4 py-2 rounded-full shadow">اضغط لقلب البطاقة ✨</span>
+                        </div>
+                        <!-- الوجه الخلفي -->
+                        <div class="flip-card-back bg-white p-5 flex flex-col items-center justify-center text-right border-4 border-amber-400">
+                            <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full mb-2">تساعدنا في نشر الوعي الرقمي</span>
+                            <p class="text-sm sm:text-base font-extrabold text-slate-700 mb-2 w-full">من خلال (تقديم حملات - وإرشادات) تعلمنا:</p>
+                            <ul class="space-y-2 text-sm sm:text-base font-black text-slate-800 w-full">
+                                <li class="bg-amber-50 p-2 rounded-xl border border-amber-200">🛡️ كيف نحافظ على أنفسنا وعلى الآخرين أثناء استخدام التكنولوجيا.</li>
+                                <li class="bg-rose-50 p-2 rounded-xl border border-rose-200">🚫 أهمية عدم نشر الشائعات أو المعلومات الخاطئة.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- البطاقة 3: الدور الثاني (نشر الخير والمعرفة) -->
+                <div class="flip-card h-72 cursor-pointer perspective-1000" onclick="flipCard(this, 2)">
+                    <div class="flip-card-inner shadow-xl rounded-3xl">
+                        <!-- الوجه الأمامي -->
+                        <div class="flip-card-front bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-6 flex flex-col items-center justify-center text-center border-b-8 border-teal-800">
+                            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl mb-3">🌱</div>
+                            <span class="text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full mb-2">البطاقة الثالثة</span>
+                            <h3 class="text-2xl font-black mb-3">الدور الثاني: الاستخدام الإيجابي</h3>
+                            <span class="bg-white text-teal-700 font-black text-xs px-4 py-2 rounded-full shadow">اضغط لقلب البطاقة ✨</span>
+                        </div>
+                        <!-- الوجه الخلفي -->
+                        <div class="flip-card-back bg-white p-6 flex flex-col items-center justify-center text-center border-4 border-emerald-500">
+                            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full mb-3">الدور الثاني للمؤسسات الاجتماعية</span>
+                            <p class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed">
+                                تشجعنا على استخدام الإنترنت لـ <span class="text-emerald-600">نشر الخير</span> و<span class="text-teal-600">المعرفة</span>.
+                            </p>
+                            <div class="mt-4 text-emerald-600 font-extrabold text-sm">✅ تم الاستكشاف (+10 نقاط)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- البطاقة 4: أمثلة على المؤسسات الاجتماعية -->
+                <div class="flip-card h-72 cursor-pointer perspective-1000" onclick="flipCard(this, 3)">
+                    <div class="flip-card-inner shadow-xl rounded-3xl">
+                        <!-- الوجه الأمامي -->
+                        <div class="flip-card-front bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-6 flex flex-col items-center justify-center text-center border-b-8 border-indigo-800">
+                            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl mb-3">🏫</div>
+                            <span class="text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full mb-2">البطاقة الرابعة</span>
+                            <h3 class="text-2xl font-black mb-3">أمثلة على المؤسسات الاجتماعية</h3>
+                            <span class="bg-white text-indigo-700 font-black text-xs px-4 py-2 rounded-full shadow">اضغط لقلب البطاقة ✨</span>
+                        </div>
+                        <!-- الوجه الخلفي -->
+                        <div class="flip-card-back bg-white p-6 flex flex-col items-center justify-center text-center border-4 border-purple-500">
+                            <span class="text-xs font-extrabold bg-purple-100 text-purple-800 px-3 py-1 rounded-full mb-3">من أبرز الأمثلة</span>
+                            <div class="grid grid-cols-2 gap-4 w-full mt-1">
+                                <div class="bg-purple-50 border-2 border-purple-200 p-4 rounded-2xl">
+                                    <div class="text-4xl mb-1">🏫</div>
+                                    <div class="text-xl font-black text-purple-900">المدارس</div>
+                                </div>
+                                <div class="bg-indigo-50 border-2 border-indigo-200 p-4 rounded-2xl">
+                                    <div class="text-4xl mb-1">📺</div>
+                                    <div class="text-xl font-black text-indigo-900">وسائل الإعلام</div>
+                                </div>
+                            </div>
+                            <div class="mt-4 text-emerald-600 font-extrabold text-sm">✅ تم الاستكشاف (+10 نقاط)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر الانتقال للمرحلة الثانية -->
+            <div class="text-center">
+                <button onclick="goToStage(2)" class="btn-3d bg-teal-600 hover:bg-teal-700 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl inline-flex items-center gap-3">
+                    <span>انتقل إلى لعبة فرز الرسائل الرقمية</span>
+                    <span>⬅️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== المرحلة الثانية: لعبة فرز الرسائل الرقمية ==================== -->
+        <section id="stage-2" class="stage-section hidden animate-pop">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-amber-400 max-w-3xl mx-auto text-center">
+                <span class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1 rounded-full text-sm mb-3">
+                    🎮 لعبة المراقب الرقمي الذكي
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">فرز الرسائل الرقمية: ننشره أم نوقفه؟</h2>
+                <p class="text-slate-600 font-bold mb-6">
+                    تعلّمنا المؤسسات الاجتماعية أن نستخدم الإنترنت لنشر الخير والمعرفة، وألا ننشر الشائعات أو المعلومات الخاطئة. صَنّف كل رسالة في الصندوق المناسب!
+                </p>
+
+                <!-- مؤشر التقدم في المواقف -->
+                <div class="flex items-center justify-center gap-2 mb-6" id="sort-dots"></div>
+
+                <!-- بطاقة الرسالة الرقمية -->
+                <div id="sort-card" class="bg-gradient-to-b from-slate-50 to-indigo-50 border-4 border-indigo-200 rounded-3xl p-6 sm:p-8 mb-6 shadow-inner">
+                    <div class="inline-block bg-white px-3 py-1 rounded-full text-xs font-extrabold text-indigo-600 border border-indigo-200 mb-3">
+                        📩 رسالة واردة على الإنترنت
+                    </div>
+                    <div id="sort-emoji" class="text-6xl mb-3 animate-float">📖</div>
+                    <p id="sort-text" class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed"></p>
+                </div>
+
+                <!-- صندوقا الفرز -->
+                <div id="sort-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <button onclick="checkSortChoice('publish')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white p-5 rounded-3xl flex flex-col items-center justify-center gap-1 border-b-4 border-emerald-700">
+                        <span class="text-4xl">📦✅</span>
+                        <span class="text-xl font-black">صندوق: ننشره</span>
+                        <span class="text-xs font-bold bg-emerald-700/40 px-3 py-0.5 rounded-full">(خير ومعرفة وإرشاد مفيد)</span>
+                    </button>
+
+                    <button onclick="checkSortChoice('stop')" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white p-5 rounded-3xl flex flex-col items-center justify-center gap-1 border-b-4 border-rose-700">
+                        <span class="text-4xl">🛑🚫</span>
+                        <span class="text-xl font-black">صندوق: نوقفه</span>
+                        <span class="text-xs font-bold bg-rose-700/40 px-3 py-0.5 rounded-full">(شائعة أو معلومة خاطئة)</span>
+                    </button>
+                </div>
+
+                <!-- التغذية الراجعة الفورية -->
+                <div id="sort-feedback" class="hidden rounded-2xl p-4 mb-6 font-extrabold text-base sm:text-lg"></div>
+
+                <!-- زر الرسالة التالية -->
+                <button id="next-sort-btn" onclick="nextSortItem()" class="hidden btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg px-8 py-3.5 rounded-2xl">
+                    الرسالة التالية ⬅️
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== المرحلة الثالثة: صانع حملة التوعية المدرسية ==================== -->
+        <section id="stage-3" class="stage-section hidden animate-pop">
+            <!-- لوحة إعداد الحملة -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-purple-500 mb-8 no-print">
+                <div class="text-center mb-6">
+                    <span class="inline-block bg-purple-100 text-purple-800 font-extrabold px-4 py-1 rounded-full text-sm mb-2">
+                        🎨 تطبيق عملي مبدع
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800">صانع حملة التوعية الرقمية</h2>
+                    <p class="text-slate-600 font-bold text-sm sm:text-base mt-1">
+                        اختر المؤسسة الاجتماعية، وحدد هدف الحملة من أهداف الدرس، واكتب اسمك ليظهر ملصقك في لوحة الشرف!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- الخطوة 1: اختيار المؤسسة الاجتماعية -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200">
+                        <label class="block font-black text-slate-800 mb-3 text-base">1️⃣ اختر المؤسسة الاجتماعية:</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" onclick="selectInstitution('school')" id="inst-school"
+                                class="p-4 rounded-2xl border-3 border-teal-500 bg-teal-50 font-black text-teal-900 flex flex-col items-center gap-1 transition">
+                                <span class="text-3xl">🏫</span>
+                                <span>المدرسة</span>
+                            </button>
+                            <button type="button" onclick="selectInstitution('media')" id="inst-media"
+                                class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-100 font-black text-slate-700 flex flex-col items-center gap-1 transition">
+                                <span class="text-3xl">📺</span>
+                                <span>وسائل الإعلام</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 2: كتابة اسم التلميذ -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex flex-col justify-center">
+                        <label for="campaign-student-name" class="block font-black text-slate-800 mb-2 text-base">2️⃣ اكتب اسمك الجميل (سفير الوعي الرقمي):</label>
+                        <input type="text" id="campaign-student-name" placeholder="مثال: أحمد محمد / سارة علي..." oninput="updatePosterPreview()"
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-300 focus:border-purple-600 focus:outline-none font-extrabold text-lg text-slate-800 bg-white">
+                    </div>
+                </div>
+
+                <!-- الخطوة 3: اختيار هدف الحملة من الدرس -->
+                <div class="mt-6 bg-slate-50 p-5 rounded-2xl border-2 border-slate-200">
+                    <label class="block font-black text-slate-800 mb-3 text-base">3️⃣ اختر هدف الحملة التوعوية من الدرس:</label>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <button type="button" onclick="selectGoal(0)" id="goal-btn-0"
+                            class="p-4 rounded-2xl border-3 border-purple-500 bg-purple-50 text-right font-black text-purple-900 transition">
+                            <div class="text-2xl mb-1">🛡️</div>
+                            <div class="text-sm sm:text-base">حماية أنفسنا والآخرين أثناء استخدام التكنولوجيا</div>
+                        </button>
+                        <button type="button" onclick="selectGoal(1)" id="goal-btn-1"
+                            class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-100 text-right font-black text-slate-700 transition">
+                            <div class="text-2xl mb-1">🚫</div>
+                            <div class="text-sm sm:text-base">عدم نشر الشائعات أو المعلومات الخاطئة</div>
+                        </button>
+                        <button type="button" onclick="selectGoal(2)" id="goal-btn-2"
+                            class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-100 text-right font-black text-slate-700 transition">
+                            <div class="text-2xl mb-1">🌱</div>
+                            <div class="text-sm sm:text-base">استخدام الإنترنت لنشر الخير والمعرفة</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- زر اعتماد الملصق في لوحة الشرف -->
+                <div class="mt-6 text-center">
+                    <button onclick="publishPosterToHonorBoard()" class="btn-3d bg-gradient-to-l from-purple-600 to-indigo-600 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl inline-flex items-center gap-2">
+                        <span>اعتماد الملصق وإصدار شهادة الإنجاز 🏆</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== معاينة ملصق التوعية + شهادة الإنجاز + لوحة الشرف ==================== -->
+            <div id="poster-print-area" class="space-y-6">
+                <!-- الملصق التوعوي التفاعلي -->
+                <div id="poster-card" class="bg-gradient-to-br from-teal-500 via-cyan-600 to-blue-700 text-white rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-white relative overflow-hidden text-center">
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-black mb-4">
+                        <span id="poster-inst-icon">🏫</span>
+                        <span id="poster-inst-label">حملة توعية مقدمة من: المدرسة</span>
+                    </div>
+
+                    <div id="poster-goal-emoji" class="text-6xl sm:text-7xl my-3 animate-float">🛡️</div>
+
+                    <h3 id="poster-title" class="text-2xl sm:text-4xl font-black mb-3 leading-snug">
+                        معاً نحافظ على أنفسنا وعلى الآخرين أثناء استخدام التكنولوجيا!
+                    </h3>
+
+                    <p id="poster-subtitle" class="text-base sm:text-xl font-bold text-cyan-100 max-w-2xl mx-auto leading-relaxed mb-6">
+                        نلتزم بإرشادات المؤسسات الاجتماعية لنشر الوعي الرقمي الآمن والمسئول في مجتمعنا.
+                    </p>
+
+                    <div class="bg-white text-slate-800 rounded-2xl p-4 sm:p-5 max-w-xl mx-auto shadow-lg border-b-4 border-amber-400">
+                        <div class="text-xs font-extrabold text-amber-600 mb-1">🏅 شهادة إنجاز وسفير الوعي الرقمي</div>
+                        <div class="text-lg sm:text-2xl font-black text-indigo-900" id="poster-author">
+                            إعداد البطل: تلميذ الصف الخامس المبدع
+                        </div>
+                        <div class="mt-2 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-extrabold text-slate-600">
+                            <span>⭐ النقاط المكتسبة: <strong id="poster-score" class="text-amber-600 text-base">0</strong> نقطة</span>
+                            <span>📚 الدرس الثالث: المؤسسات الاجتماعية والوعي الرقمي</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 no-print">
+                        <button onclick="window.print()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-black px-6 py-3 rounded-2xl inline-flex items-center gap-2">
+                            <span>🖨️ طباعة الملصق والشهادة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- لوحة الشرف الرقمية -->
+                <div id="honor-board-box" class="bg-white rounded-3xl p-6 shadow-xl border-4 border-amber-300 no-print">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-black text-amber-800 flex items-center gap-2">
+                            <span>🏆</span>
+                            <span>لوحة شرف سفراء الوعي الرقمي بالصف الخامس</span>
+                        </h3>
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">مشاركات الأبطال</span>
+                    </div>
+                    <div id="honor-board-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <!-- مشاركات افتراضية ملهمة تضاف إليها مشاركة التلميذ -->
+                        <div class="bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl">
+                            <div class="font-black text-slate-800 text-sm">🌟 مريم محمود (5/1)</div>
+                            <div class="text-xs font-bold text-teal-700 mt-1">🏫 المدرسة • نشر الخير والمعرفة</div>
+                        </div>
+                        <div class="bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl">
+                            <div class="font-black text-slate-800 text-sm">🌟 يوسف طارق (5/2)</div>
+                            <div class="text-xs font-bold text-indigo-700 mt-1">📺 وسائل الإعلام • محاربة الشائعات</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==================== نظام المؤثرات الصوتية المدمج (Web Audio API) ====================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playClickSound() {
+            playTone(460, 'sine', 0.09, 0);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.14, 0);    // C5
+            playTone(659.25, 'sine', 0.14, 0.1);  // E5
+            playTone(783.99, 'sine', 0.28, 0.2);  // G5
+        }
+
+        function playErrorSound() {
+            playTone(230, 'triangle', 0.18, 0);
+            playTone(185, 'triangle', 0.25, 0.14);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playClickSound();
+        }
+
+        // ==================== مؤثر قصاصات الاحتفال المحلي (Canvas Confetti) ====================
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#14b8a6', '#f59e0b', '#ec4899', '#6366f1', '#10b981'];
+            const pieces = Array.from({ length: 75 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 9 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 4 + 2.5,
+                speedX: (Math.random() - 0.5) * 3,
+                angle: Math.random() * 360
+            }));
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += 4;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 110) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        // ==================== إدارة النقاط والتنقل بين المراحل ====================
+        let totalScore = 0;
+        let flippedState = [false, false, false, false];
+
+        function addScore(pts) {
+            totalScore += pts;
+            document.getElementById('score-display').textContent = totalScore;
+            document.getElementById('poster-score').textContent = totalScore;
+        }
+
+        function goToStage(num) {
+            playClickSound();
+            document.querySelectorAll('.stage-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`stage-${num}`).classList.remove('hidden');
+
+            for (let i = 1; i <= 3; i++) {
+                const navBtn = document.getElementById(`nav-stage-${i}`);
+                if (i === num) {
+                    navBtn.className = "py-2.5 px-2 rounded-2xl bg-teal-600 text-white shadow font-black transition flex items-center justify-center gap-1.5";
+                } else {
+                    navBtn.className = "py-2.5 px-2 rounded-2xl bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold transition flex items-center justify-center gap-1.5";
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== المرحلة 1: بطاقات الاستكشاف ====================
+        function flipCard(cardEl, idx) {
+            playClickSound();
+            cardEl.classList.toggle('flipped');
+            if (!flippedState[idx]) {
+                flippedState[idx] = true;
+                addScore(10);
+                playSuccessSound();
+                updateExploreProgress();
+            }
+        }
+
+        function updateExploreProgress() {
+            const count = flippedState.filter(Boolean).length;
+            const percent = (count / 4) * 100;
+            document.getElementById('explore-progress-text').textContent = `تم فتح ${count} من 4 بطاقات`;
+            document.getElementById('explore-progress-bar').style.width = `${percent}%`;
+            if (count === 4) {
+                launchConfetti();
+            }
+        }
+
+        // ==================== المرحلة 2: لعبة فرز الرسائل الرقمية ====================
+        const sortItems = [
+            {
+                emoji: "📚",
+                text: "مشاركة ملخص علمي مفيد وموثوق لمساعدة زملائك في فهم دروسهم.",
+                type: "publish",
+                feedback: "أحسنت! هذا استخدام رائع للإنترنت لنشر الخير والمعرفة."
+            },
+            {
+                emoji: "🗣️",
+                text: "خبر غريب وغير مؤكد وصل إليك عن إلغاء الدراسة غداً، ويطلب منك نشره بسرعة!",
+                type: "stop",
+                feedback: "ممتاز يا بطل! تعلمنا المؤسسات الاجتماعية أهمية عدم نشر الشائعات أو المعلومات الخاطئة."
+            },
+            {
+                emoji: "🛡️",
+                text: "نشر نصيحة توعوية من مدرستك حول كيفية حماية كلمات المرور والحفاظ على أنفسنا والآخرين.",
+                type: "publish",
+                feedback: "رائع! هذا يساعد في نشر الوعي الرقمي وحماية أنفسنا والآخرين."
+            },
+            {
+                emoji: "❓",
+                text: "صورة معدلة تحمل معلومة طبية خاطئة وغير صادرة عن أي جهة موثوقة.",
+                type: "stop",
+                feedback: "قرار سليم! نوقف المعلومات الخاطئة فوراً ولا نشاركها مع الآخرين."
+            },
+            {
+                emoji: "🌍",
+                text: "فيديو تعليمي ممتع من برنامج تليفزيوني يشرح فوائد التكنولوجيا في خدمة المجتمع.",
+                type: "publish",
+                feedback: "أحسنت! وسائل الإعلام والمدارس تساعدنا على نشر المعرفة والخير."
+            }
+        ];
+
+        let currentSortIdx = 0;
+        let sortAnswered = false;
+
+        function renderSortItem() {
+            const item = sortItems[currentSortIdx];
+            document.getElementById('sort-emoji').textContent = item.emoji;
+            document.getElementById('sort-text').textContent = item.text;
+            document.getElementById('sort-feedback').classList.add('hidden');
+            document.getElementById('next-sort-btn').classList.add('hidden');
+            document.getElementById('sort-buttons').classList.remove('pointer-events-none', 'opacity-60');
+            sortAnswered = false;
+
+            document.getElementById('sort-dots').innerHTML = sortItems.map((_, idx) => `
+                <span class="h-3 rounded-full transition-all ${idx === currentSortIdx ? 'w-8 bg-amber-500' : idx < currentSortIdx ? 'w-3 bg-emerald-500' : 'w-3 bg-slate-300'}"></span>
+            `).join('');
+        }
+
+        function checkSortChoice(choice) {
+            if (sortAnswered) return;
+            sortAnswered = true;
+            const item = sortItems[currentSortIdx];
+            const fb = document.getElementById('sort-feedback');
+            const card = document.getElementById('sort-card');
+
+            document.getElementById('sort-buttons').classList.add('pointer-events-none', 'opacity-60');
+            fb.classList.remove('hidden');
+
+            if (choice === item.type) {
+                playSuccessSound();
+                addScore(15);
+                fb.className = "rounded-2xl p-4 mb-6 font-extrabold text-base sm:text-lg bg-emerald-100 text-emerald-900 border-2 border-emerald-400 animate-pop";
+                fb.innerHTML = `✅ ${item.feedback} (+15 نقطة)`;
+            } else {
+                playErrorSound();
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 400);
+                fb.className = "rounded-2xl p-4 mb-6 font-extrabold text-base sm:text-lg bg-amber-100 text-amber-900 border-2 border-amber-400 animate-pop";
+                fb.innerHTML = `💡 انتبه يا بطل: ${item.feedback}`;
+            }
+
+            const nextBtn = document.getElementById('next-sort-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentSortIdx === sortItems.length - 1
+                ? "انتقل لصنع حملة التوعية ⬅️"
+                : "الرسالة التالية ⬅️";
+        }
+
+        function nextSortItem() {
+            if (currentSortIdx < sortItems.length - 1) {
+                currentSortIdx++;
+                renderSortItem();
+            } else {
+                goToStage(3);
+            }
+        }
+
+        // ==================== المرحلة 3: صانع حملة التوعية المدرسية ====================
+        let selectedInst = 'school';
+        let selectedGoalIdx = 0;
+        let campaignPublished = false;
+
+        const campaignGoals = [
+            {
+                emoji: "🛡️",
+                shortTitle: "حماية أنفسنا والآخرين",
+                title: "معاً نحافظ على أنفسنا وعلى الآخرين أثناء استخدام التكنولوجيا!",
+                subtitle: "نلتزم بإرشادات المؤسسات الاجتماعية لنشر الوعي الرقمي الآمن والمسئول في مجتمعنا.",
+                gradient: "from-teal-500 via-cyan-600 to-blue-700"
+            },
+            {
+                emoji: "🚫",
+                shortTitle: "عدم نشر الشائعات",
+                title: "تأكد قبل أن تشارك.. لا لنشر الشائعات أو المعلومات الخاطئة!",
+                subtitle: "بالوعي الرقمي نحمي مجتمعنا من الأخبار الكاذبة ونعتمد على المصادر الموثوقة.",
+                gradient: "from-rose-500 via-pink-600 to-purple-700"
+            },
+            {
+                emoji: "🌱",
+                shortTitle: "نشر الخير والمعرفة",
+                title: "نجعل الإنترنت مساحة مشرقة لنشر الخير والمعرفة النافعة!",
+                subtitle: "نتعاون مع مدرستنا ووسائل الإعلام لنشر العلم والأخلاق الطيبة في العالم الرقمي.",
+                gradient: "from-emerald-500 via-green-600 to-teal-700"
+            }
+        ];
+
+        function selectInstitution(inst) {
+            playClickSound();
+            selectedInst = inst;
+            const schoolBtn = document.getElementById('inst-school');
+            const mediaBtn = document.getElementById('inst-media');
+
+            if (inst === 'school') {
+                schoolBtn.className = "p-4 rounded-2xl border-3 border-teal-500 bg-teal-50 font-black text-teal-900 flex flex-col items-center gap-1 transition";
+                mediaBtn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-100 font-black text-slate-700 flex flex-col items-center gap-1 transition";
+            } else {
+                mediaBtn.className = "p-4 rounded-2xl border-3 border-indigo-500 bg-indigo-50 font-black text-indigo-900 flex flex-col items-center gap-1 transition";
+                schoolBtn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-100 font-black text-slate-700 flex flex-col items-center gap-1 transition";
+            }
+            updatePosterPreview();
+        }
+
+        function selectGoal(idx) {
+            playClickSound();
+            selectedGoalIdx = idx;
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`goal-btn-${i}`);
+                if (i === idx) {
+                    btn.className = "p-4 rounded-2xl border-3 border-purple-500 bg-purple-50 text-right font-black text-purple-900 transition";
+                } else {
+                    btn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-100 text-right font-black text-slate-700 transition";
+                }
+            }
+            updatePosterPreview();
+        }
+
+        function updatePosterPreview() {
+            const nameVal = document.getElementById('campaign-student-name').value.trim();
+            const goal = campaignGoals[selectedGoalIdx];
+
+            document.getElementById('poster-inst-icon').textContent = selectedInst === 'school' ? '🏫' : '📺';
+            document.getElementById('poster-inst-label').textContent = selectedInst === 'school'
+                ? 'حملة توعية مقدمة من: المدرسة'
+                : 'حملة توعية مقدمة من: وسائل الإعلام';
+
+            document.getElementById('poster-goal-emoji').textContent = goal.emoji;
+            document.getElementById('poster-title').textContent = goal.title;
+            document.getElementById('poster-subtitle').textContent = goal.subtitle;
+            document.getElementById('poster-author').textContent = nameVal
+                ? `إعداد البطل: ${nameVal}`
+                : 'إعداد البطل: تلميذ الصف الخامس المبدع';
+
+            const card = document.getElementById('poster-card');
+            card.className = `bg-gradient-to-br ${goal.gradient} text-white rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-white relative overflow-hidden text-center transition-all duration-300`;
+        }
+
+        function publishPosterToHonorBoard() {
+            const nameInput = document.getElementById('campaign-student-name');
+            const studentName = nameInput.value.trim() || "بطل الصف الخامس المبدع";
+            const goal = campaignGoals[selectedGoalIdx];
+            const instText = selectedInst === 'school' ? '🏫 المدرسة' : '📺 وسائل الإعلام';
+
+            updatePosterPreview();
+
+            if (!campaignPublished) {
+                campaignPublished = true;
+                addScore(25);
+            }
+
+            playSuccessSound();
+            launchConfetti();
+
+            const list = document.getElementById('honor-board-list');
+            const newEntry = document.createElement('div');
+            newEntry.className = "bg-gradient-to-l from-amber-100 to-yellow-50 border-2 border-amber-400 p-3.5 rounded-2xl animate-pop shadow-sm";
+            newEntry.innerHTML = `
+                <div class="font-black text-indigo-900 text-sm">🏆 ${studentName} (جديد)</div>
+                <div class="text-xs font-extrabold text-teal-800 mt-1">${instText} • ${goal.shortTitle}</div>
+            `;
+            list.prepend(newEntry);
+
+            document.getElementById('poster-print-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // تهيئة النشاط عند تحميل الصفحة
+        window.onload = function() {
+            renderSortItem();
+            updatePosterPreview();
+        };
+    </script>
+</body>
+</html>
