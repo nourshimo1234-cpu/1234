@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فن التواصل والتعاون في العالم الرقمي - نشاط تفاعلي</title>
+  <!-- تحميل خط Cairo العربي الواضح والمريح للقراءة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* إعدادات الخط الأساسية والخلفية الهادئة المشرقة */
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 50%, #fdf4ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    /* خصائص البطاقات ثلاثية الأبعاد القابلة للقلب (3D Flip Cards) */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: right;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+      box-shadow: 0 12px 28px -6px rgba(30, 41, 59, 0.12), 0 4px 10px -4px rgba(30, 41, 59, 0.06);
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* حركات انسيابية للعناصر */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* شريط تمرير مخصص أنيق للبطاقات الخلفية */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 10px;
+    }
+
+    /* لوحة قصاصات الاحتفال Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="pb-16 selection:bg-indigo-200 selection:text-indigo-950">
+
+  <!-- لوحة رسم قصاصات الاحتفال الملونة -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- الشريط العلوي الثابت: عنوان الدرس، زر الصوت، وعداد النقاط التفاعلي -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- شعار وعنوان الدرس -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <!-- أيقونة تواصل وتعاون رقمي -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">المهارات الرقمية • التواصل الرقمي</span>
+          <h1 class="text-base sm:text-xl font-black text-slate-800 leading-tight">فن التواصل والتعاون في العالم الرقمي</h1>
+        </div>
+      </div>
+
+      <!-- أدوات التحكم والنقاط -->
+      <div class="flex items-center gap-3">
+        <!-- زر كتم/تشغيل المؤثرات الصوتية -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="تشغيل أو إيقاف الصوت"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 transition active:scale-95">
+          <span id="soundIcon" class="text-lg">🔊</span>
+        </button>
+
+        <!-- عداد النقاط التفاعلي الحي -->
+        <div id="scoreBadge"
+          class="flex items-center gap-2 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-amber-950 px-4 py-2 rounded-2xl font-extrabold shadow-md shadow-amber-200/70 transition-transform duration-300">
+          <span class="text-xl">⭐</span>
+          <span class="text-sm sm:text-base">النقاط:</span>
+          <span id="scoreValue" class="text-lg sm:text-xl bg-white/85 px-2.5 py-0.5 rounded-xl text-amber-900">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط التنقل بين المراحل الثلاث -->
+    <nav class="bg-slate-50/90 border-t border-slate-200/70">
+      <div class="max-w-4xl mx-auto px-3 py-2.5 grid grid-cols-3 gap-2 sm:gap-4">
+        <button id="tab-1" onclick="switchStage(1)"
+          class="stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-indigo-200">
+          <span class="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center font-extrabold">1</span>
+          <span>استكشف</span>
+        </button>
+
+        <button id="tab-2" onclick="switchStage(2)"
+          class="stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold">2</span>
+          <span>اختر الوسيلة المناسبة</span>
+        </button>
+
+        <button id="tab-3" onclick="switchStage(3)"
+          class="stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold">3</span>
+          <span>طابق المفاهيم</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- المحتوى الرئيسي للتطبيق -->
+  <main class="max-w-6xl mx-auto px-4 pt-6 sm:pt-8">
+
+    <!-- ========================================================= -->
+    <!-- المرحلة الأولى: مرحلة الاستكشاف (1. استكشف)               -->
+    <!-- ========================================================= -->
+    <section id="stage-1" class="stage-section animate-pop-in space-y-8">
+      
+      <!-- البطاقة الترحيبية العلوية المستوحاة من فقرة (تفاعل معنا) -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-sky-500 via-indigo-600 to-purple-600 text-white p-6 sm:p-8 shadow-xl shadow-indigo-200/60">
+        <!-- دوائر زخرفية خلفية -->
+        <div class="absolute -left-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl"></div>
+        <div class="absolute right-1/3 -bottom-12 w-56 h-56 rounded-full bg-sky-300/15 blur-xl"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 text-center md:text-right max-w-2xl">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+              <span>🤝</span>
+              <span>تفاعل معنا • مهارات التواصل الرقمي</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black leading-snug">
+              فن التواصل والتعاون في <span class="text-amber-300">العالم الرقمي</span>
+            </h2>
+            <p class="text-sky-50 text-sm sm:text-base leading-relaxed font-semibold bg-white/10 p-3.5 rounded-2xl border border-white/15">
+              «يُعد التواصل من أهم المهارات التي نحتاج إليها في حياتنا اليومية؛ سواء في المدرسة أو في العمل أو عبر الإنترنت، ومع تطور التكنولوجيا أصبح لدينا طرق مختلفة للتواصل الرقمي، منها: <strong class="text-amber-300">ما يحدث في نفس الوقت</strong>، و<strong class="text-amber-300">ما يحدث في أوقات مختلفة</strong>.»
+            </p>
+            <div class="pt-1 flex flex-wrap items-center justify-center md:justify-start gap-3">
+              <a href="#cardsGrid" onclick="playClickSound()"
+                class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-5 py-2.5 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 active:scale-95">
+                <span>اقلب البطاقات للاستكشاف</span>
+                <span>👇</span>
+              </a>
+              <span id="flippedCounter" class="text-xs sm:text-sm bg-white/15 px-3.5 py-2 rounded-xl font-bold">
+                البطاقات المستكشفة: 0 من 4
+              </span>
+            </div>
+          </div>
+
+          <!-- أيقونة ترحيبية متحركة -->
+          <div class="animate-float shrink-0 bg-white/15 backdrop-blur-md p-5 rounded-3xl border border-white/25 shadow-inner">
+            <div class="text-6xl sm:text-7xl select-none">💬🌍</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- عنوان قسم البطاقات -->
+      <div id="cardsGrid" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 scroll-mt-32">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+            <span>🃏</span>
+            <span>بطاقات المعرفة التفاعلية (انقر على كل بطاقة لقلبها)</span>
+          </h3>
+          <p class="text-slate-500 text-sm">اكتشف الفرق بين التواصل المتزامن والتواصل غير المتزامن واكسب نقاط الاستكشاف!</p>
+        </div>
+      </div>
+
+      <!-- شبكة البطاقات الأربع ثلاثية الأبعاد القابلة للقلب -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+
+        <!-- البطاقة 1: التواصل المتزامن (التعريف والمثال المباشر) -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 1)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-sky-500 to-blue-600 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-sky-300/40">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 1</span>
+                <span class="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  ⚡🗣️
+                </div>
+                <h4 class="text-2xl font-black">التواصل المتزامن: التعريف والمثال</h4>
+                <p class="text-sky-100 text-sm">ماذا يعني التواصل الذي يحدث في نفس اللحظة؟</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 اقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-5 sm:p-6 flex flex-col justify-between border-4 border-sky-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-sky-100 pb-2.5 mb-3">
+                  <span class="text-sky-700 font-black text-base sm:text-lg flex items-center gap-2">
+                    <span>⚡</span> التواصل المتزامن
+                  </span>
+                  <span class="text-xs bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full font-bold">في نفس الوقت</span>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                  <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-100">
+                    <span class="font-extrabold text-sky-800 block mb-1">📌 التعريف:</span>
+                    <p class="text-slate-700 font-bold text-base">
+                      تواصل يتم في نفس الوقت أو اللحظة.
+                    </p>
+                  </div>
+
+                  <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
+                    <span class="font-extrabold text-blue-800 block mb-1">💡 مثال مباشر:</span>
+                    <p class="text-slate-700 font-semibold leading-relaxed">
+                      تحدث الأشخاص معاً مباشرة، ويتبادلون الردود في الوقت نفسه.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-sky-600 font-bold pt-2">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة 2: التواصل المتزامن (الأمثلة الثلاثة وحالات الاستخدام المناسب) -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 2)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-teal-500 to-emerald-600 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-teal-300/40">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 2</span>
+                <span class="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  📹💬
+                </div>
+                <h4 class="text-2xl font-black">أمثلة التواصل المتزامن ومتى نستخدمه</h4>
+                <p class="text-teal-100 text-sm">تعرف على أدواته الثلاث وحالات استخدامه المناسبة</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 اقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-5 flex flex-col justify-between border-4 border-teal-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-teal-100 pb-2 mb-2.5">
+                  <span class="text-teal-700 font-black text-base sm:text-lg flex items-center gap-1.5">
+                    <span>📹</span> أدوات واستخدامات التواصل المتزامن
+                  </span>
+                  <span class="text-xs bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full font-bold">مباشر</span>
+                </div>
+
+                <div class="space-y-2.5 text-xs sm:text-sm">
+                  <div class="bg-teal-50 p-3 rounded-2xl border border-teal-100">
+                    <span class="font-extrabold text-teal-800 block mb-1.5">🌟 أمثلة على أدواته:</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 font-bold text-slate-700 text-center">
+                      <div class="bg-white px-2 py-1.5 rounded-xl border border-teal-200">١) المكالمات الصوتية</div>
+                      <div class="bg-white px-2 py-1.5 rounded-xl border border-teal-200">٢) الدردشة الفورية</div>
+                      <div class="bg-white px-2 py-1.5 rounded-xl border border-teal-200">٣) مكالمات الفيديو</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                    <span class="font-extrabold text-emerald-800 block mb-1">🎯 استخدامه مناسب عند:</span>
+                    <ul class="space-y-1 font-bold text-slate-700">
+                      <li class="flex items-center gap-2"><span>•</span><span>الحاجة إلى نقاش سريع.</span></li>
+                      <li class="flex items-center gap-2"><span>•</span><span>القيام بعمل جماعي مباشر.</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-teal-600 font-bold pt-1">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة 3: التواصل غير المتزامن (التعريف والمثال) -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 3)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-indigo-300/40">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 3</span>
+                <span class="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  ⏳🧘
+                </div>
+                <h4 class="text-2xl font-black">التواصل غير المتزامن: التعريف والمثال</h4>
+                <p class="text-indigo-100 text-sm">كيف نتواصل بهدوء في أوقات مختلفة؟</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 اقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-5 sm:p-6 flex flex-col justify-between border-4 border-indigo-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-indigo-100 pb-2 mb-2.5">
+                  <span class="text-indigo-700 font-black text-base sm:text-lg flex items-center gap-2">
+                    <span>⏳</span> التواصل غير المتزامن
+                  </span>
+                  <span class="text-xs bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full font-bold">في أوقات مختلفة</span>
+                </div>
+
+                <div class="space-y-2.5 text-xs sm:text-sm">
+                  <div class="bg-indigo-50 p-3 rounded-2xl border border-indigo-100">
+                    <span class="font-extrabold text-indigo-800 block mb-1">📌 التعريف:</span>
+                    <p class="text-slate-700 font-bold leading-relaxed">
+                      تواصل يحدث في أوقات مختلفة، وهذا النوع من التواصل يمنحنا الوقت للتفكير والرد بهدوء.
+                    </p>
+                  </div>
+
+                  <div class="bg-purple-50 p-3 rounded-2xl border border-purple-200">
+                    <span class="font-extrabold text-purple-800 block mb-1">💡 مثال:</span>
+                    <p class="text-slate-700 font-semibold leading-relaxed">
+                      يرسل شخص رسالة أو بريداً إلكترونياً، ثم يرد الطرف الآخر في وقت لاحق.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-indigo-600 font-bold pt-1">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة 4: التواصل غير المتزامن (الأمثلة وحالات الاستخدام المناسب) -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 4)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-amber-200/50">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 4</span>
+                <span class="bg-white text-orange-700 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  📧🏫
+                </div>
+                <h4 class="text-2xl font-black">أمثلة التواصل غير المتزامن ومتى نستخدمه</h4>
+                <p class="text-amber-100 text-sm">اكتشف أدواته وحالات استخدامه المناسبة</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 اقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-5 flex flex-col justify-between border-4 border-orange-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-orange-100 pb-2 mb-2.5">
+                  <span class="text-orange-700 font-black text-base sm:text-lg flex items-center gap-1.5">
+                    <span>📧</span> أدوات واستخدامات غير المتزامن
+                  </span>
+                  <span class="text-xs bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-full font-bold">بهدوء وتفكير</span>
+                </div>
+
+                <div class="space-y-2.5 text-xs sm:text-sm">
+                  <div class="bg-orange-50 p-3 rounded-2xl border border-orange-100">
+                    <span class="font-extrabold text-orange-800 block mb-1.5">🌟 أمثلة على أدواته:</span>
+                    <div class="grid grid-cols-2 gap-2 font-bold text-slate-700 text-center">
+                      <div class="bg-white px-2.5 py-1.5 rounded-xl border border-orange-200">١) البريد الإلكتروني</div>
+                      <div class="bg-white px-2.5 py-1.5 rounded-xl border border-orange-200">٢) المنتديات التعليمية</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                    <span class="font-extrabold text-amber-900 block mb-1">🎯 استخدامه مناسب عندما:</span>
+                    <ul class="space-y-1 font-bold text-slate-700">
+                      <li class="flex items-center gap-2"><span>•</span><span>يحتاج موضوع ما إلى مراجعة وتفكير.</span></li>
+                      <li class="flex items-center gap-2"><span>•</span><span>لا يتطلب الموضوع رداً فورياً.</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-orange-600 font-bold pt-1">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- بانر القاعدة الذهبية السفلي (لاحظ أن) -->
+      <div class="rounded-3xl bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-2 border-amber-400 p-6 sm:p-7 shadow-lg shadow-amber-200/40">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-right gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-500 text-white flex items-center justify-center text-4xl shadow-md shrink-0">
+              👑
+            </div>
+            <div class="space-y-1.5">
+              <div class="inline-block bg-amber-500 text-white text-xs font-extrabold px-3 py-0.5 rounded-full">
+                القاعدة الذهبية • لاحظ أن
+              </div>
+              <h4 class="text-lg sm:text-xl font-black text-amber-950">
+                اختر وسيلة التواصل الرقمية المناسبة لكل موقف!
+              </h4>
+              <p class="text-amber-900 text-sm sm:text-base font-bold leading-relaxed">
+                «كل من التواصل المتزامن وغير المتزامن مهم، ويجب اختيار وسيلة التواصل المناسبة حسب الموقف.»
+              </p>
+            </div>
+          </div>
+
+          <button onclick="switchStage(2)"
+            class="shrink-0 w-full sm:w-auto bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-indigo-200 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+            <span>انتقل لمحاكي اختيار الوسيلة</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- المرحلة الثانية: محاكي اختيار وسيلة التواصل (5 مواقف)     -->
+    <!-- ========================================================= -->
+    <section id="stage-2" class="stage-section hidden animate-pop-in space-y-6">
+      
+      <!-- مقدمة المرحلة ومؤشر التقدم -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-right">
+          <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">المرحلة الثانية • محاكي اختيار وسيلة التواصل</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">اختر الوسيلة المناسبة للموقف 💬</h2>
+          <p class="text-slate-600 text-sm sm:text-base">اقرأ الموقف الرقمي بعناية، وحدد هل يحتاج إلى «تواصل متزامن ⚡» أم «تواصل غير متزامن ⏳»!</p>
+        </div>
+
+        <!-- عداد تقدم المواقف الخمسة -->
+        <div class="bg-indigo-50 px-5 py-3 rounded-2xl border border-indigo-100 text-center shrink-0">
+          <div class="text-xs font-bold text-indigo-700 mb-1">تقدم المواقف</div>
+          <div id="simProgressText" class="text-xl font-black text-indigo-900">الموقف 1 من 5</div>
+          <div class="flex gap-1.5 mt-2 justify-center" id="simDots">
+            <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- واجهة تطبيق التواصل الرقمي التفاعلي -->
+      <div id="simulatorCard" class="bg-white rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden transition-all">
+        <!-- شريط تطبيق التواصل العلوي -->
+        <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            <span class="text-xs sm:text-sm font-bold text-sky-300 mr-2">منصة التواصل والتعاون الرقمي</span>
+          </div>
+          <span class="text-xs bg-indigo-500/30 text-indigo-200 px-2.5 py-1 rounded-lg font-bold">موقف تفاعلي</span>
+        </div>
+
+        <!-- محتوى الموقف -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 bg-gradient-to-br from-slate-50 to-indigo-50/60 p-5 sm:p-6 rounded-2xl border border-slate-200/80">
+            <div id="simIcon" class="w-20 h-20 rounded-2xl bg-white shadow-md flex items-center justify-center text-5xl shrink-0">
+              👥
+            </div>
+            <div class="space-y-2.5 text-center sm:text-right flex-1">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span id="simTag1" class="text-xs font-extrabold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">عمل جماعي مباشر</span>
+                <span id="simTag2" class="text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">نقاش سريع</span>
+              </div>
+              <h3 id="simTitle" class="text-xl sm:text-2xl font-black text-slate-800">
+                إعداد عرض تقديمي مشترك في نفس اللحظة
+              </h3>
+              <p id="simDesc" class="text-slate-700 text-base sm:text-lg leading-relaxed font-semibold">
+                مجموعة طلاب يعملون معاً في نفس اللحظة على إعداد عرض تقديمي ويحتاجون لنقاش سريع وتبادل آراء مباشر.
+              </p>
+            </div>
+          </div>
+
+          <!-- أزرار الاختيار للتلميذ -->
+          <div id="simButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <button onclick="evaluateCommunication(true)"
+              class="group flex items-center justify-center gap-3 py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-lg shadow-lg shadow-sky-200 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span class="text-2xl group-hover:scale-125 transition">⚡</span>
+              <span>تواصل متزامن ⚡</span>
+            </button>
+
+            <button onclick="evaluateCommunication(false)"
+              class="group flex items-center justify-center gap-3 py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-black text-lg shadow-lg shadow-purple-200 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span class="text-2xl group-hover:scale-125 transition">⏳</span>
+              <span>تواصل غير متزامن ⏳</span>
+            </button>
+          </div>
+
+          <!-- صندوق التغذية الراجعة الفورية -->
+          <div id="simFeedback" class="hidden rounded-2xl p-5 border-2 animate-pop-in space-y-4">
+            <div class="flex items-start gap-3.5">
+              <span id="feedbackEmoji" class="text-3xl sm:text-4xl">🎉</span>
+              <div class="space-y-1 flex-1">
+                <h4 id="feedbackHeading" class="text-lg sm:text-xl font-black">أحسنت! اختيار موفق</h4>
+                <p id="feedbackText" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button id="nextSimBtn" onclick="nextScenario()"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition active:scale-95 flex items-center gap-2">
+                <span>الموقف التالي</span>
+                <span>⬅️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط التنقل السريع بين المواقف الخمسة -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white/85 p-4 rounded-2xl border border-slate-200">
+        <div class="flex items-center gap-2 flex-wrap" id="scenarioSelectorPills">
+          <!-- يتم تعبئتها برمجياً -->
+        </div>
+        <button id="goToStage3Btn" onclick="switchStage(3)"
+          class="hidden bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+          <span>انتقل للعبة التوصيل الذكي</span>
+          <span>🧩</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- المرحلة الثالثة: لعبة التوصيل الذكي (3. طابق المفاهيم)      -->
+    <!-- ========================================================= -->
+    <section id="stage-3" class="stage-section hidden animate-pop-in space-y-6">
+
+      <!-- رأس المرحلة الثالثة -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-purple-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-right">
+          <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">المرحلة الثالثة • لعبة التوصيل الذكي</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">طابق المفاهيم والخصائص 🧩</h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            انقر على المفهوم أو الأداة في العمود الأيمن، ثم انقر على الوصف المناسب لها في العمود الأيسر!
+          </p>
+        </div>
+
+        <div class="bg-purple-50 px-5 py-3 rounded-2xl border border-purple-100 text-center shrink-0">
+          <div class="text-xs font-bold text-purple-700">المطابقات المكتملة</div>
+          <div id="matchProgressText" class="text-2xl font-black text-purple-900">0 / 5</div>
+        </div>
+      </div>
+
+      <!-- رسالة توجيهية تفاعلية داخل اللعبة -->
+      <div id="matchHintBar" class="bg-gradient-to-r from-sky-600 to-indigo-600 text-white text-center py-2.5 px-4 rounded-2xl font-bold text-sm sm:text-base shadow">
+        👆 اختر بطاقة من عمود (المفاهيم والأدوات) للبدء بالمطابقة
+      </div>
+
+      <!-- لوحة لعبة المطابقة (عمودان متجاوبان) -->
+      <div id="matchingBoard" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- العمود الأيمن: المفاهيم والأدوات -->
+        <div class="space-y-3">
+          <div class="bg-sky-600 text-white font-extrabold py-2.5 px-4 rounded-2xl text-center shadow-sm">
+            📌 المفاهيم والأدوات الرقمية
+          </div>
+          <div id="leftColumn" class="space-y-3">
+            <!-- يتم توليد البطاقات برمجياً -->
+          </div>
+        </div>
+
+        <!-- العمود الأيسر: الأوصاف والخصائص -->
+        <div class="space-y-3">
+          <div class="bg-purple-600 text-white font-extrabold py-2.5 px-4 rounded-2xl text-center shadow-sm">
+            ✨ الوصف والخاصية المناسبة
+          </div>
+          <div id="rightColumn" class="space-y-3">
+            <!-- يتم توليد البطاقات برمجياً بترتيب عشوائي -->
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة التهنئة الاحتفالية عند إتمام اللعبة -->
+      <div id="celebrationCard" class="hidden animate-pop-in rounded-3xl bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 p-1.5 shadow-2xl">
+        <div class="bg-white rounded-[1.35rem] p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+          <div class="inline-block animate-bounce text-6xl sm:text-7xl">🏅🎉</div>
+          
+          <div class="space-y-2">
+            <span class="inline-block bg-amber-100 text-amber-900 font-extrabold px-4 py-1.5 rounded-full text-sm border border-amber-300">
+              وسام سفير التواصل الرقمي الذكي
+            </span>
+            <h3 class="text-2xl sm:text-4xl font-black text-slate-800">
+              مبارك لك يا بطل! لقد نلت <span class="text-indigo-600">وسام سفير التواصل الرقمي الذكي</span>
+            </h3>
+            <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto font-semibold">
+              أتممت رحلتك بنجاح في درس «فن التواصل والتعاون في العالم الرقمي»، وأثبتَّ قدرتك على اختيار وسيلة التواصل المناسبة لكل موقف!
+            </p>
+          </div>
+
+          <!-- عرض مجموع النقاط الكلي الذي جمعه عبر المراحل الثلاث -->
+          <div class="max-w-sm mx-auto bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-3xl p-5 shadow-inner">
+            <div class="text-sm font-bold text-indigo-800 mb-1">مجموع النقاط الكلي عبر المراحل الثلاث</div>
+            <div class="flex items-center justify-center gap-2 text-4xl sm:text-5xl font-black text-amber-500">
+              <span>⭐</span>
+              <span id="finalTotalScore" class="text-slate-800">0</span>
+              <span class="text-lg text-slate-500 font-bold">نقطة</span>
+            </div>
+          </div>
+
+          <!-- زر إعادة النشاط من البداية -->
+          <div class="pt-2">
+            <button onclick="resetActivity()"
+              class="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-lg shadow-emerald-200 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span>🔄</span>
+              <span>إعادة النشاط من البداية</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- السكربت التفاعلي للتطبيق -->
+  <script>
+    // =========================================================
+    // 1. محرك المؤثرات الصوتية اللطيفة باستخدام Web Audio API
+    // =========================================================
+    let totalScore = 0;
+    let soundEnabled = true;
+    const flippedCardsSet = new Set();
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // نغمة نقر خفيفة ولطيفة
+    function playClickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.07);
+      } catch (e) {}
+    }
+
+    // نغمة نجاح مبهجة
+    function playSuccessSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const startTime = ctx.currentTime + idx * 0.08;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.1, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.18);
+        });
+      } catch (e) {}
+    }
+
+    // نغمة تنبيه لطيفة عند الخطأ
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [330, 261.63];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const startTime = ctx.currentTime + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.09, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.16);
+        });
+      } catch (e) {}
+    }
+
+    // لحن احتفالي عند الفوز بالوسام
+    function playCelebrationSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const startTime = ctx.currentTime + idx * 0.1;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.12, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    // تحديث عداد النقاط الحي
+    function addScore(points) {
+      totalScore += points;
+      const scoreEl = document.getElementById('scoreValue');
+      const badgeEl = document.getElementById('scoreBadge');
+      scoreEl.textContent = totalScore;
+      badgeEl.classList.add('scale-110');
+      setTimeout(() => badgeEl.classList.remove('scale-110'), 300);
+    }
+
+    // التنقل بين المراحل الثلاث
+    function switchStage(stageNum) {
+      playClickSound();
+      document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`stage-${stageNum}`);
+      activeSec.classList.remove('hidden');
+
+      document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
+        const num = idx + 1;
+        const circle = tab.querySelector('span:first-child');
+        if (num === stageNum) {
+          tab.className = 'stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-indigo-200';
+          circle.className = 'w-6 h-6 rounded-full bg-white/25 flex items-center justify-center font-extrabold';
+        } else {
+          tab.className = 'stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200';
+          circle.className = 'w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // 2. منطق المرحلة الأولى: البطاقات ثلاثية الأبعاد القابلة للقلب
+    // =========================================================
+    function flipCard(cardElement, cardId) {
+      cardElement.classList.toggle('flipped');
+      playClickSound();
+
+      if (!flippedCardsSet.has(cardId)) {
+        flippedCardsSet.add(cardId);
+        addScore(10);
+        const badge = cardElement.querySelector('.card-status-badge');
+        if (badge) {
+          badge.textContent = 'تم الاستكشاف ✓';
+          badge.classList.remove('bg-amber-300', 'text-amber-950', 'bg-white', 'text-orange-700');
+          badge.classList.add('bg-emerald-400', 'text-emerald-950');
+        }
+        document.getElementById('flippedCounter').textContent = `البطاقات المستكشفة: ${flippedCardsSet.size} من 4`;
+      }
+    }
+
+    // =========================================================
+    // 3. منطق المرحلة الثانية: محاكي اختيار وسيلة التواصل (5 مواقف)
+    // =========================================================
+    const scenarios = [
+      {
+        icon: '👥',
+        tag1: 'عمل جماعي مباشر',
+        tag2: 'نقاش سريع في نفس اللحظة',
+        title: 'إعداد عرض تقديمي مشترك في نفس اللحظة',
+        desc: 'مجموعة طلاب يعملون معاً في نفس اللحظة على إعداد عرض تقديمي ويحتاجون لنقاش سريع وتبادل آراء مباشر.',
+        isSynchronous: true,
+        reason: 'إجابة صحيحة! هذا الموقف يحتاج إلى «تواصل متزامن ⚡» (مثل مكالمات الفيديو أو الدردشة الفورية)؛ لأنه يتطلب نقاشاً سريعاً وعملاً جماعياً مباشراً في اللحظة نفسها.'
+      },
+      {
+        icon: '📧',
+        tag1: 'مراجعة وتفكير بهدوء',
+        tag2: 'لا يتطلب رداً فورياً',
+        title: 'إرسال ملف بحث طويل للمعلم لمراجعته',
+        desc: 'طالب يريد إرسال ملف بحث طويل لمعلمه لمراجعته وتصحيحه بهدوء دون الحاجة لرد فوري.',
+        isSynchronous: false,
+        reason: 'رائع! هذا الموقف يناسبه «تواصل غير متزامن ⏳» (مثل البريد الإلكتروني)؛ لأن الموضوع يحتاج إلى مراجعة وتفكير بهدوء ولا يتطلب رداً فورياً.'
+      },
+      {
+        icon: '⏰',
+        tag1: 'استفسار عاجل وسريع',
+        tag2: 'تواصل فوري',
+        title: 'استفسار عاجل قبل موعد التسليم بـ 5 دقائق',
+        desc: 'استفسار عاجل من زميلك حول موعد تسليم النشاط الذي سيبدأ بعد 5 دقائق.',
+        isSynchronous: true,
+        reason: 'أحسنت! بما أن الوقت ضيق وهناك حاجة لنقاش سريع ورد في اللحظة نفسها، فإن «التواصل المتزامن ⚡» (مثل المكالمات الصوتية أو الدردشة الفورية) هو الأنسب.'
+      },
+      {
+        icon: '🏫',
+        tag1: 'نقاش علمي مطوّل',
+        tag2: 'الرد في أوقات مختلفة',
+        title: 'مناقشة درس العلوم على منتدى المدرسة التعليمي',
+        desc: 'المشاركة في نقاش علمي مطوّل حول درس العلوم على منتدى المدرسة التعليمي ليرد الزملاء في أوقات فراغهم.',
+        isSynchronous: false,
+        reason: 'ممتاز! المنتديات التعليمية من أدوات «التواصل غير المتزامن ⏳» التي تحدث في أوقات مختلفة وتمنح الجميع الوقت للتفكير والرد بهدوء.'
+      },
+      {
+        icon: '🎥',
+        tag1: 'اجتماع مرئي مباشر',
+        tag2: 'اتخاذ قرارات فورية معاً',
+        title: 'اجتماع فريق مشروع البرمجة لتوزيع المهام',
+        desc: 'اجتماع مرئي مباشر بين فريق مشروع البرمجة لتوزيع المهام واتخاذ قرارات فورية معاً.',
+        isSynchronous: true,
+        reason: 'اختيار ذكي! الاجتماع المباشر لتوزيع المهام واتخاذ القرارات معاً يحتاج إلى «تواصل متزامن ⚡» عبر مكالمات الفيديو لتبادل الردود في الوقت نفسه.'
+      }
+    ];
+
+    let currentSimIndex = 0;
+    const solvedScenarios = new Array(scenarios.length).fill(false);
+
+    function renderScenario(index) {
+      currentSimIndex = index;
+      const item = scenarios[index];
+
+      document.getElementById('simIcon').textContent = item.icon;
+      document.getElementById('simTag1').textContent = item.tag1;
+      document.getElementById('simTag2').textContent = item.tag2;
+      document.getElementById('simTitle').textContent = item.title;
+      document.getElementById('simDesc').textContent = item.desc;
+
+      // تحديث مؤشر التقدم
+      document.getElementById('simProgressText').textContent = `الموقف ${index + 1} من ${scenarios.length}`;
+      const dotsContainer = document.getElementById('simDots');
+      dotsContainer.innerHTML = scenarios.map((_, idx) => {
+        let color = 'bg-indigo-200';
+        if (solvedScenarios[idx]) color = 'bg-emerald-500';
+        else if (idx === index) color = 'bg-indigo-600 scale-125';
+        return `<span class="w-3 h-3 rounded-full transition-all ${color}"></span>`;
+      }).join('');
+
+      const feedbackBox = document.getElementById('simFeedback');
+      const btnsBox = document.getElementById('simButtons');
+
+      if (solvedScenarios[index]) {
+        btnsBox.classList.add('hidden');
+        showFeedbackUI(true, item.reason, true);
+      } else {
+        feedbackBox.classList.add('hidden');
+        btnsBox.classList.remove('hidden');
+      }
+
+      renderScenarioPills();
+    }
+
+    function evaluateCommunication(userChoseSync) {
+      const item = scenarios[currentSimIndex];
+      const isCorrect = (userChoseSync === item.isSynchronous);
+      const simCard = document.getElementById('simulatorCard');
+
+      if (isCorrect) {
+        playSuccessSound();
+        if (!solvedScenarios[currentSimIndex]) {
+          solvedScenarios[currentSimIndex] = true;
+          addScore(15);
+        }
+        document.getElementById('simButtons').classList.add('hidden');
+        showFeedbackUI(true, item.reason, false);
+        renderScenarioPills();
+
+        if (solvedScenarios.every(Boolean)) {
+          document.getElementById('goToStage3Btn').classList.remove('hidden');
+        }
+      } else {
+        playErrorSound();
+        simCard.classList.add('animate-shake');
+        setTimeout(() => simCard.classList.remove('animate-shake'), 450);
+        showFeedbackUI(false, 'تأمل طبيعة الموقف مرة أخرى! اسأل نفسك: هل يتطلب هذا الموقف رداً فورياً ونقاشاً مباشراً في نفس اللحظة (متزامن ⚡)، أم يحتاج إلى وقت للتفكير والمراجعة والرد في وقت لاحق (غير متزامن ⏳)؟', false);
+      }
+    }
+
+    function showFeedbackUI(isSuccess, message, alreadySolved) {
+      const feedbackBox = document.getElementById('simFeedback');
+      const emoji = document.getElementById('feedbackEmoji');
+      const heading = document.getElementById('feedbackHeading');
+      const text = document.getElementById('feedbackText');
+      const nextBtn = document.getElementById('nextSimBtn');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+
+      if (isSuccess) {
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+        emoji.textContent = '🎉';
+        heading.textContent = alreadySolved ? 'تم حل هذا الموقف بنجاح!' : 'أحسنت! اختيار مناسب للموقف (+15 نقطة)';
+        text.textContent = message;
+        nextBtn.classList.remove('hidden');
+
+        if (currentSimIndex === scenarios.length - 1 && solvedScenarios.every(Boolean)) {
+          nextBtn.innerHTML = '<span>انتقل للعبة التوصيل الذكي</span><span>🧩</span>';
+          nextBtn.onclick = () => switchStage(3);
+        } else {
+          nextBtn.innerHTML = '<span>الموقف التالي</span><span>⬅️</span>';
+          nextBtn.onclick = nextScenario;
+        }
+      } else {
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+        emoji.textContent = '💡';
+        heading.textContent = 'فكّر في طبيعة الموقف وحاول مرة أخرى!';
+        text.textContent = message;
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    function nextScenario() {
+      playClickSound();
+      const nextIdx = (currentSimIndex + 1) % scenarios.length;
+      renderScenario(nextIdx);
+    }
+
+    function renderScenarioPills() {
+      const container = document.getElementById('scenarioSelectorPills');
+      container.innerHTML = scenarios.map((_, idx) => {
+        const active = idx === currentSimIndex;
+        const done = solvedScenarios[idx];
+        let style = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (done) style = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        if (active) style += ' ring-2 ring-indigo-500 font-black';
+        return `<button onclick="renderScenario(${idx})" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition ${style}">
+          موقف ${idx + 1} ${done ? '✅' : ''}
+        </button>`;
+      }).join('');
+    }
+
+    // =========================================================
+    // 4. منطق المرحلة الثالثة: لعبة التوصيل الذكي (طابق المفاهيم)
+    // =========================================================
+    const matchPairsData = [
+      {
+        id: 1,
+        concept: '⚡ التواصل المتزامن',
+        definition: 'تواصل يتم في نفس الوقت أو اللحظة ويتبادل فيه الأشخاص الردود مباشرة.'
+      },
+      {
+        id: 2,
+        concept: '⏳ التواصل غير المتزامن',
+        definition: 'تواصل يحدث في أوقات مختلفة ويمنحنا الوقت للتفكير والرد بهدوء.'
+      },
+      {
+        id: 3,
+        concept: '📹 مكالمات الفيديو والدردشة الفورية',
+        definition: 'أمثلة على أدوات التواصل المتزامن المناسبة للعمل الجماعي المباشر.'
+      },
+      {
+        id: 4,
+        concept: '📧 البريد الإلكتروني والمنتديات التعليمية',
+        definition: 'أمثلة على أدوات التواصل غير المتزامن عندما لا يتطلب الموضوع رداً فورياً.'
+      },
+      {
+        id: 5,
+        concept: '👑 اختيار وسيلة التواصل المناسبة',
+        definition: 'قاعدة ذهبية تعتمد على طبيعة الموقف والحاجة لرد سريع أو وقت للتفكير.'
+      }
+    ];
+
+    const pairColors = [
+      'bg-sky-100 border-sky-500 text-sky-950',
+      'bg-purple-100 border-purple-500 text-purple-950',
+      'bg-teal-100 border-teal-500 text-teal-950',
+      'bg-amber-100 border-amber-500 text-amber-950',
+      'bg-emerald-100 border-emerald-500 text-emerald-950'
+    ];
+
+    let selectedConceptId = null;
+    const matchedIds = new Set();
+
+    function initMatchingGame() {
+      selectedConceptId = null;
+      matchedIds.clear();
+      document.getElementById('matchProgressText').textContent = `0 / ${matchPairsData.length}`;
+      document.getElementById('celebrationCard').classList.add('hidden');
+      document.getElementById('matchingBoard').classList.remove('hidden');
+      document.getElementById('matchHintBar').classList.remove('hidden');
+      document.getElementById('matchHintBar').textContent = '👆 اختر بطاقة من عمود (المفاهيم والأدوات) للبدء بالمطابقة';
+
+      const leftCol = document.getElementById('leftColumn');
+      const rightCol = document.getElementById('rightColumn');
+
+      // العمود الأيمن: المفاهيم والأدوات
+      leftCol.innerHTML = matchPairsData.map(item => `
+        <button id="concept-${item.id}" onclick="selectConcept(${item.id})"
+          class="w-full text-right p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 shadow-sm font-extrabold text-slate-800 text-base sm:text-lg transition-all duration-200 flex items-center justify-between gap-2">
+          <span>${item.concept}</span>
+          <span class="status-icon text-sm text-slate-400">⚪</span>
+        </button>
+      `).join('');
+
+      // العمود الأيسر: الأوصاف بترتيب عشوائي
+      const shuffledDefs = [...matchPairsData].sort(() => Math.random() - 0.5);
+      rightCol.innerHTML = shuffledDefs.map(item => `
+        <button id="def-${item.id}" onclick="selectDefinition(${item.id})"
+          class="w-full text-right p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-purple-400 shadow-sm font-bold text-slate-700 text-sm sm:text-base leading-relaxed transition-all duration-200 flex items-center justify-between gap-2">
+          <span>${item.definition}</span>
+          <span class="status-icon text-sm text-slate-400 shrink-0">⚪</span>
+        </button>
+      `).join('');
+    }
+
+    function selectConcept(id) {
+      if (matchedIds.has(id)) return;
+      playClickSound();
+      selectedConceptId = id;
+
+      matchPairsData.forEach(item => {
+        if (!matchedIds.has(item.id)) {
+          const btn = document.getElementById(`concept-${item.id}`);
+          if (item.id === id) {
+            btn.className = 'w-full text-right p-4 rounded-2xl bg-sky-50 border-2 border-sky-600 ring-4 ring-sky-200 shadow-md font-extrabold text-sky-950 text-base sm:text-lg transition-all duration-200 flex items-center justify-between gap-2';
+            btn.querySelector('.status-icon').textContent = '🔵';
+          } else {
+            btn.className = 'w-full text-right p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 shadow-sm font-extrabold text-slate-800 text-base sm:text-lg transition-all duration-200 flex items-center justify-between gap-2';
+            btn.querySelector('.status-icon').textContent = '⚪';
+          }
+        }
+      });
+
+      document.getElementById('matchHintBar').textContent = '✨ ممتاز! الآن اختر الوصف المناسب له من العمود الأيسر';
+    }
+
+    function selectDefinition(defId) {
+      if (matchedIds.has(defId)) return;
+
+      if (selectedConceptId === null) {
+        playErrorSound();
+        const hint = document.getElementById('matchHintBar');
+        hint.textContent = '⚠️ اختر مفهوماً أو أداة من العمود الأيمن أولاً قبل اختيار الوصف!';
+        hint.classList.add('animate-shake');
+        setTimeout(() => hint.classList.remove('animate-shake'), 400);
+        return;
+      }
+
+      const defBtn = document.getElementById(`def-${defId}`);
+
+      if (selectedConceptId === defId) {
+        playSuccessSound();
+        matchedIds.add(defId);
+        addScore(15);
+
+        const colorClass = pairColors[(defId - 1) % pairColors.length];
+        const conceptBtn = document.getElementById(`concept-${defId}`);
+
+        conceptBtn.className = `w-full text-right p-4 rounded-2xl border-2 font-extrabold text-base sm:text-lg transition-all flex items-center justify-between gap-2 cursor-default ${colorClass}`;
+        conceptBtn.querySelector('.status-icon').textContent = '✅';
+
+        defBtn.className = `w-full text-right p-4 rounded-2xl border-2 font-bold text-sm sm:text-base leading-relaxed transition-all flex items-center justify-between gap-2 cursor-default ${colorClass}`;
+        defBtn.querySelector('.status-icon').textContent = '✅';
+
+        selectedConceptId = null;
+        document.getElementById('matchProgressText').textContent = `${matchedIds.size} / ${matchPairsData.length}`;
+        document.getElementById('matchHintBar').textContent = '🎉 أحسنت! مطابقة صحيحة (+15 نقطة). واصل التوصيل!';
+
+        if (matchedIds.size === matchPairsData.length) {
+          setTimeout(triggerGrandCelebration, 550);
+        }
+      } else {
+        playErrorSound();
+        defBtn.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50');
+        document.getElementById('matchHintBar').textContent = '❌ ليست مطابقة صحيحة، حاول مرة أخرى!';
+        setTimeout(() => {
+          defBtn.classList.remove('animate-shake', 'border-rose-500', 'bg-rose-50');
+        }, 500);
+      }
+    }
+
+    // =========================================================
+    // 5. قصاصات الاحتفال الملونة على Canvas (Confetti Animation)
+    // =========================================================
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function startConfettiCanvas() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#0ea5e9', '#6366f1', '#a855f7', '#f59e0b', '#10b981', '#ec4899'];
+      confettiParticles = [];
+
+      for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 3.5 + 2,
+          speedX: (Math.random() - 0.5) * 2.5,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 8
+        });
+      }
+
+      let frames = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        frames++;
+        if (frames < 240) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      animateConfetti();
+    }
+
+    function triggerGrandCelebration() {
+      playCelebrationSound();
+      document.getElementById('matchHintBar').classList.add('hidden');
+      document.getElementById('finalTotalScore').textContent = totalScore;
+      const celebCard = document.getElementById('celebrationCard');
+      celebCard.classList.remove('hidden');
+      celebCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      startConfettiCanvas();
+    }
+
+    // =========================================================
+    // 6. إعادة ضبط النشاط بالكامل وتصفير النقاط
+    // =========================================================
+    function resetActivity() {
+      playClickSound();
+      totalScore = 0;
+      document.getElementById('scoreValue').textContent = '0';
+
+      // إعادة ضبط البطاقات الأربع
+      flippedCardsSet.clear();
+      document.getElementById('flippedCounter').textContent = 'البطاقات المستكشفة: 0 من 4';
+      document.querySelectorAll('.flip-card').forEach((card, i) => {
+        card.classList.remove('flipped');
+        const badge = card.querySelector('.card-status-badge');
+        if (badge) {
+          badge.textContent = '+10 نقاط';
+          badge.classList.remove('bg-emerald-400', 'text-emerald-950');
+          if (i === 3) {
+            badge.classList.add('bg-white', 'text-orange-700');
+          } else {
+            badge.classList.add('bg-amber-300', 'text-amber-950');
+          }
+        }
+      });
+
+      // إعادة ضبط محاكي اختيار الوسيلة
+      solvedScenarios.fill(false);
+      document.getElementById('goToStage3Btn').classList.add('hidden');
+      renderScenario(0);
+
+      // إعادة ضبط لعبة التوصيل الذكي
+      initMatchingGame();
+
+      // العودة للمرحلة الأولى
+      switchStage(1);
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confettiCanvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScenario(0);
+      initMatchingGame();
+    });
+  </script>
+</body>
+</html>

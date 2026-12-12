@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي أساسيات إنشاء وتصميم المواقع الإلكترونية | الصف الخامس الابتدائي</title>
+    <!-- تحميل خط القاهرة وتجوال المناسبين للأطفال والقراءة الواضحة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- تحميل مكتبة قصاصات الاحتفال Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* حركات تفاعلية مبهجة */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* تنسيق الأزرار ثلاثية الأبعاد للأطفال */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* تنسيق الطباعة للشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-area, #certificate-area * {
+                visibility: visible;
+            }
+            #certificate-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 2rem;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- الشريط العلوي: العنوان، النجوم، زر الصوت -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md shadow-md border-b-4 border-amber-400">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-2xl shadow-lg">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">الصف الخامس الابتدائي • تكنولوجيا المعلومات</span>
+                    <h1 class="text-lg sm:text-xl font-black text-slate-800">تحدي: أساسيات إنشاء وتصميم المواقع الإلكترونية</h1>
+                </div>
+            </div>
+
+            <!-- عداد النجوم وزر الصوت -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-400 px-4 py-1.5 rounded-2xl shadow-sm">
+                    <i class="fa-solid fa-star text-amber-500 text-xl animate-pulse"></i>
+                    <span class="font-black text-amber-800 text-lg" id="score-display">0</span>
+                    <span class="text-xs font-bold text-amber-700">نقطة</span>
+                </div>
+
+                <button id="sound-toggle" onclick="toggleSound()" title="تشغيل / كتم الصوت"
+                    class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 flex items-center justify-center text-slate-700 text-lg transition">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-sky-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي: تحدي البطل + شهادة التقدير -->
+    <main class="max-w-5xl mx-auto px-4 mt-8">
+        <section id="stage-4" class="stage-section animate-pop">
+            <!-- جزء الاختبار القصير -->
+            <div id="quiz-box" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-b-8 border-amber-400 max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="bg-amber-100 text-amber-800 font-extrabold px-4 py-1 rounded-full text-sm">
+                        <i class="fa-solid fa-trophy ml-1"></i> تحدي مصمم المواقع البطل
+                    </span>
+                    <span id="quiz-progress-text" class="font-black text-slate-500 text-sm">السؤال 1 من 5</span>
+                </div>
+
+                <h3 id="quiz-question" class="text-xl sm:text-2xl font-black text-slate-800 mb-6 leading-relaxed"></h3>
+
+                <div id="quiz-options" class="space-y-3 mb-6"></div>
+
+                <div id="quiz-feedback" class="hidden p-4 rounded-2xl font-extrabold text-center mb-4"></div>
+
+                <div class="text-center">
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black px-8 py-3 rounded-2xl">
+                        السؤال التالي <i class="fa-solid fa-arrow-left mr-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شهادة التقدير النهائية (تظهر بعد إتمام التحدي) -->
+            <div id="certificate-section" class="hidden max-w-3xl mx-auto animate-pop">
+                <!-- إدخال اسم الطالب -->
+                <div class="bg-white rounded-3xl p-6 shadow-lg mb-6 text-center no-print border-2 border-sky-300">
+                    <h3 class="text-xl font-black text-slate-800 mb-3">✍️ اكتب اسمك الجميل ليظهر على شهادة التقدير:</h3>
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+                        <input type="text" id="student-name-input" placeholder="اكتب اسمك هنا يا بطل..." oninput="updateCertificateName()"
+                            class="border-2 border-sky-400 rounded-2xl px-4 py-3 font-bold text-center text-lg focus:outline-none focus:ring-4 focus:ring-sky-200 w-full">
+                        <button onclick="window.print()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-2xl shrink-0 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-print"></i>
+                            <span>طباعة الشهادة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- تصميم الشهادة -->
+                <div id="certificate-area" class="bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-400 relative overflow-hidden text-center">
+                    <!-- زخارف الزوايا -->
+                    <div class="text-5xl mb-3">🏆💻🎖️</div>
+                    <span class="bg-sky-100 text-sky-800 font-extrabold px-4 py-1 rounded-full text-sm">الصف الخامس الابتدائي • مادة تكنولوجيا المعلومات</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-indigo-900 mt-4 mb-2">شهادة مصمم المواقع البطل</h2>
+                    <p class="text-slate-600 font-bold text-lg mb-4">تُمنح هذه الشهادة بكل فخر واعتزاز إلى التلميذ / التلميذة المبدع:</p>
+
+                    <div class="my-4 py-3 px-6 bg-amber-50 border-b-4 border-amber-400 rounded-2xl inline-block min-w-[260px]">
+                        <span id="cert-student-name" class="text-2xl sm:text-3xl font-black text-amber-700">بطل المستقبل الرقمي</span>
+                    </div>
+
+                    <p class="text-slate-700 font-bold text-base sm:text-lg max-w-xl mx-auto leading-relaxed mt-3">
+                        لاجتيازه بنجاح تحدي درس <span class="text-indigo-700 font-black">"أساسيات إنشاء وتصميم المواقع الإلكترونية"</span>، وإتقانه أدوات التصميم وقيم الانتماء والتعاون والدقة في بيئتنا الرقمية.
+                    </p>
+
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-6 text-sm font-extrabold text-slate-600">
+                        <div class="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl border border-emerald-200">
+                            <i class="fa-solid fa-star text-amber-500 ml-1"></i>
+                            مجموع النقاط: <span id="final-cert-score" class="text-lg font-black">0</span> نقطة
+                        </div>
+                        <div class="bg-sky-50 text-sky-700 px-4 py-2 rounded-xl border border-sky-200">
+                            <i class="fa-solid fa-laptop-code ml-1"></i>
+                            الوسام: مبدع تصميم المواقع
+                        </div>
+                    </div>
+
+                    <div class="mt-8 no-print">
+                        <button onclick="restartChallenge()" class="text-sm font-bold text-slate-500 hover:text-indigo-600 underline">
+                            <i class="fa-solid fa-rotate-right ml-1"></i> إعادة التحدي من البداية
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ==================== نظام المؤثرات الصوتية الذكي (Web Audio API) ====================
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'sine', 0.15, 0);     // C5
+            playTone(659.25, 'sine', 0.15, 0.1);   // E5
+            playTone(783.99, 'sine', 0.3, 0.2);    // G5
+        }
+
+        function playErrorSound() {
+            playTone(220, 'triangle', 0.2, 0);
+            playTone(180, 'triangle', 0.3, 0.15);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high text-sky-600' : 'fa-solid fa-volume-xmark text-rose-500';
+        }
+
+        // ==================== إدارة النقاط ====================
+        let totalScore = 0;
+
+        function addScore(points) {
+            totalScore += points;
+            document.getElementById('score-display').textContent = totalScore;
+            document.getElementById('final-cert-score').textContent = totalScore;
+        }
+
+        // ==================== أسئلة تحدي الدرس ====================
+        const quizQuestions = [
+            {
+                q: "1. من الأدوات الرقمية التي تُستخدم في إنشاء وتصميم المواقع الإلكترونية:",
+                options: [
+                    "Google Sites و WordPress",
+                    "الآلة الحاسبة والرسام فقط",
+                    "برامج مكافحة الفيروسات"
+                ],
+                correct: 0
+            },
+            {
+                q: "2. يمكن إضافة .......... داخل موقعك الإلكتروني باستخدام أدوات إنشاء المواقع:",
+                options: [
+                    "أوراق وأقلام ملونة",
+                    "نصوص وصور وروابط",
+                    "أسلاك كهربائية"
+                ],
+                correct: 1
+            },
+            {
+                q: "3. من الأمور التي يجب مراعاتها عند تصميم موقع إلكتروني:",
+                options: [
+                    "أن يكون المحتوى نافعاً وواضحاً وتتحلى بالمسئولية في عرض المعلومات",
+                    "نشر معلومات غير صحيحة لجذب الزوار",
+                    "إخفاء مصادر المعلومات وعدم الاهتمام بوضوحها"
+                ],
+                correct: 0
+            },
+            {
+                q: "4. يجب أن يقدم موقعك الإلكتروني معلومات تساعد الآخرين بـ:",
+                options: [
+                    "خوف وقلق",
+                    "أمان واطمئنان",
+                    "تسرع وعدم دقة"
+                ],
+                correct: 1
+            },
+            {
+                q: "5. عند مراعاة الأمور الصحيحة في تصميم المواقع الإلكترونية نكون قد طبّقنا قيم:",
+                options: [
+                    "الانتماء والتعاون والدقة في بيئتنا الرقمية",
+                    "التنافس غير الشريف",
+                    "إهمال حقوق الآخرين"
+                ],
+                correct: 0
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizAnswered = false;
+
+        function renderQuiz() {
+            const item = quizQuestions[currentQuizIdx];
+            document.getElementById('quiz-progress-text').textContent = `السؤال ${currentQuizIdx + 1} من ${quizQuestions.length}`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+            quizAnswered = false;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = item.options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer(${idx})" id="q-opt-${idx}"
+                    class="w-full text-right p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-extrabold text-slate-800 text-base sm:text-lg transition flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-black shrink-0">${idx + 1}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = quizQuestions[currentQuizIdx];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            const chosenBtn = document.getElementById(`q-opt-${selectedIdx}`);
+            const correctBtn = document.getElementById(`q-opt-${item.correct}`);
+
+            if (selectedIdx === item.correct) {
+                playSuccessSound();
+                addScore(20);
+                chosenBtn.className = "w-full text-right p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-900 text-base sm:text-lg flex items-center gap-3";
+                fb.className = "p-4 rounded-2xl font-extrabold text-center mb-4 bg-emerald-100 text-emerald-800";
+                fb.innerHTML = "🌟 إجابة صحيحة ورائعة! (+20 نقطة)";
+            } else {
+                playErrorSound();
+                chosenBtn.className = "w-full text-right p-4 rounded-2xl border-2 border-rose-500 bg-rose-100 font-bold text-rose-900 text-base sm:text-lg flex items-center gap-3 animate-shake";
+                correctBtn.className = "w-full text-right p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-black text-emerald-900 text-base sm:text-lg flex items-center gap-3";
+                fb.className = "p-4 rounded-2xl font-extrabold text-center mb-4 bg-amber-100 text-amber-900";
+                fb.innerHTML = "💡 الإجابة الصحيحة موضحة باللون الأخضر!";
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            if (currentQuizIdx === quizQuestions.length - 1) {
+                nextBtn.innerHTML = `استلم شهادة التقدير <i class="fa-solid fa-award mr-2"></i>`;
+            } else {
+                nextBtn.innerHTML = `السؤال التالي <i class="fa-solid fa-arrow-left mr-2"></i>`;
+            }
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuiz();
+            } else {
+                // إظهار الشهادة والاحتفال
+                document.getElementById('quiz-box').classList.add('hidden');
+                document.getElementById('certificate-section').classList.remove('hidden');
+                document.getElementById('final-cert-score').textContent = totalScore;
+                playSuccessSound();
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function updateCertificateName() {
+            const val = document.getElementById('student-name-input').value.trim();
+            document.getElementById('cert-student-name').textContent = val || "بطل المستقبل الرقمي";
+        }
+
+        function restartChallenge() {
+            totalScore = 0;
+            currentQuizIdx = 0;
+
+            document.getElementById('score-display').textContent = "0";
+            document.getElementById('quiz-box').classList.remove('hidden');
+            document.getElementById('certificate-section').classList.add('hidden');
+
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // تهيئة التحدي عند تحميل الصفحة
+        window.onload = function() {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

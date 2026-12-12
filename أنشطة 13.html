@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البحث الذكي عبر الإنترنت - رحلة تفاعلية</title>
+  <!-- تحميل خط Cairo العربي الواضح والجذاب -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- تحميل مكتبة Tone.js للمؤثرات الصوتية التفاعلية اللطيفة -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- تحميل مكتبة Canvas Confetti لقصاصات الاحتفال -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* إعدادات الخط الأساسية والخلفية التعليمية المبهجة */
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 50%, #f5f3ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    /* خصائص البطاقات ثلاثية الأبعاد القابلة للقلب (3D Flip Cards) */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: right;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+      box-shadow: 0 12px 28px -6px rgba(30, 41, 59, 0.12), 0 4px 10px -4px rgba(30, 41, 59, 0.06);
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* حركات انسيابية للعناصر */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* شريط تمرير مخصص أنيق للبطاقات الخلفية إذا لزم الأمر */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="pb-16 selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- الشريط العلوي الثابت: العنوان، زر الصوت، وعداد النقاط التفاعلي -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- شعار وعنوان الدرس -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <!-- أيقونة عدسة بحث ذكية -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5M11 8v6M8 11h6"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">مادة المهارات الرقمية</span>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">البحث الذكي عبر الإنترنت</h1>
+        </div>
+      </div>
+
+      <!-- أدوات التحكم والنقاط -->
+      <div class="flex items-center gap-3">
+        <!-- زر كتم/تشغيل المؤثرات الصوتية -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="تشغيل أو إيقاف الصوت"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 transition active:scale-95">
+          <span id="soundIcon" class="text-lg">🔊</span>
+        </button>
+
+        <!-- عداد النقاط التفاعلي -->
+        <div id="scoreBadge"
+          class="flex items-center gap-2 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-amber-950 px-4 py-2 rounded-2xl font-extrabold shadow-md shadow-amber-200/70 transition-transform duration-300">
+          <span class="text-xl">⭐</span>
+          <span class="text-sm sm:text-base">النقاط:</span>
+          <span id="scoreValue" class="text-lg sm:text-xl bg-white/80 px-2.5 py-0.5 rounded-xl text-amber-900">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط التنقل بين المراحل الثلاث -->
+    <nav class="bg-slate-50/90 border-t border-slate-200/70">
+      <div class="max-w-4xl mx-auto px-3 py-2.5 grid grid-cols-3 gap-2 sm:gap-4">
+        <button id="tab-1" onclick="switchStage(1)"
+          class="stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-indigo-200">
+          <span class="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center font-extrabold">1</span>
+          <span>استكشف</span>
+        </button>
+
+        <button id="tab-2" onclick="switchStage(2)"
+          class="stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold">2</span>
+          <span>محاكي فحص المواقع</span>
+        </button>
+
+        <button id="tab-3" onclick="switchStage(3)"
+          class="stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold">3</span>
+          <span>طابق المفاهيم</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- المحتوى الرئيسي للتطبيق -->
+  <main class="max-w-6xl mx-auto px-4 pt-6 sm:pt-8">
+
+    <!-- ========================================================= -->
+    <!-- المرحلة الأولى: مرحلة الاستكشاف (1. استكشف)               -->
+    <!-- ========================================================= -->
+    <section id="stage-1" class="stage-section animate-pop-in space-y-8">
+      
+      <!-- البطاقة الترحيبية العلوية -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-sky-500 via-indigo-600 to-purple-600 text-white p-6 sm:p-8 shadow-xl shadow-indigo-200/60">
+        <!-- دوائر زخرفية خلفية -->
+        <div class="absolute -left-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl"></div>
+        <div class="absolute right-1/3 -bottom-12 w-56 h-56 rounded-full bg-sky-300/15 blur-xl"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 text-center md:text-right max-w-2xl">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+              <span>🚀</span>
+              <span>مرحباً بك أيها المستكشف الرقمي الذكي!</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black leading-snug">
+              رحلة ممتعة في عالم <span class="text-amber-300">البحث الذكي عبر الإنترنت</span>
+            </h2>
+            <p class="text-sky-100 text-sm sm:text-base leading-relaxed font-medium">
+              انقر على البطاقات الأربع أدناه لقلبها واكتشاف أسرار محركات البحث، وكيفية اختيار المواقع الموثوقة، وصفات الباحث الرقمي المسؤول، وأهمية احترام الملكية الفكرية!
+            </p>
+            <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+              <a href="#cardsGrid" onclick="playClickSound()"
+                class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold px-5 py-2.5 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 active:scale-95">
+                <span>ابدأ الاستكشاف الآن</span>
+                <span>👇</span>
+              </a>
+              <span id="flippedCounter" class="text-xs sm:text-sm bg-white/15 px-3.5 py-2 rounded-xl font-bold">
+                البطاقات المستكشفة: 0 من 4
+              </span>
+            </div>
+          </div>
+
+          <!-- أيقونة ترحيبية متحركة -->
+          <div class="animate-float shrink-0 bg-white/15 backdrop-blur-md p-5 rounded-3xl border border-white/25 shadow-inner">
+            <div class="text-6xl sm:text-7xl select-none">🌐🔎</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- عنوان قسم البطاقات -->
+      <div id="cardsGrid" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 scroll-mt-32">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+            <span>🃏</span>
+            <span>بطاقات المعرفة التفاعلية (انقر على كل بطاقة لقلبها)</span>
+          </h3>
+          <p class="text-slate-500 text-sm">اكتشف وجهي كل بطاقة لتحصل على نقاط الاستكشاف!</p>
+        </div>
+      </div>
+
+      <!-- شبكة البطاقات الأربع ثلاثية الأبعاد القابلة للقلب -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+
+        <!-- البطاقة 1: التعريف واحترام الملكية الفكرية -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 1)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-purple-300/40">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 1</span>
+                <span class="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  ©️📜
+                </div>
+                <h4 class="text-2xl font-black">التعريف واحترام الملكية الفكرية</h4>
+                <p class="text-purple-100 text-sm">ما المقصود باحترام حقوق الآخرين عند إعداد الأبحاث؟</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 انقر لقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-6 flex flex-col justify-between border-4 border-purple-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-purple-100 pb-2.5 mb-3">
+                  <span class="text-purple-700 font-black text-lg flex items-center gap-2">
+                    <span>©️</span> احترام الملكية الفكرية
+                  </span>
+                  <span class="text-xs bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full font-bold">تعرّف وطبق</span>
+                </div>
+
+                <div class="space-y-3 text-sm sm:text-base">
+                  <div class="bg-purple-50 p-3 rounded-2xl border border-purple-100">
+                    <span class="font-extrabold text-purple-800 block mb-1">📌 تعريفها:</span>
+                    <p class="text-slate-700 font-bold">هي احترام حقوق الآخرين.</p>
+                  </div>
+
+                  <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                    <span class="font-extrabold text-amber-800 block mb-1">💡 مثال عملي مهم:</span>
+                    <p class="text-slate-700 leading-relaxed text-xs sm:text-sm font-semibold">
+                      عند إعداد الباحث لمشروع أو عرض تقديمي، يجب أن يذكر في النهاية <strong class="text-indigo-700 bg-indigo-50 px-1.5 rounded">(أسماء المصادر)</strong> التي استخدمها في مشروعه؛ لأن هذا يظهر احترامه لحقوق الآخرين (احترام الملكية الفكرية).
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-purple-500 font-bold pt-2">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة 2: الأهمية والأمثلة لمحركات البحث -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 2)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-sky-500 to-blue-600 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-sky-300/40">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 2</span>
+                <span class="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  🔍⚡
+                </div>
+                <h4 class="text-2xl font-black">محركات البحث: الأهمية والأمثلة</h4>
+                <p class="text-sky-100 text-sm">كيف نصل إلى المعلومات بسرعة فائقة؟</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 انقر لقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-6 flex flex-col justify-between border-4 border-sky-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-sky-100 pb-2.5 mb-3">
+                  <span class="text-sky-700 font-black text-lg flex items-center gap-2">
+                    <span>🔍</span> محركات البحث
+                  </span>
+                  <span class="text-xs bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full font-bold">بوابة المعرفة</span>
+                </div>
+
+                <div class="space-y-3.5 text-sm sm:text-base">
+                  <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-100">
+                    <span class="font-extrabold text-sky-800 block mb-1">🚀 أهميتها:</span>
+                    <p class="text-slate-700 font-bold leading-relaxed">
+                      تساعدنا على الوصول إلى المعلومات التي نحتاجها بسرعة.
+                    </p>
+                  </div>
+
+                  <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 flex items-center justify-between">
+                    <div>
+                      <span class="font-extrabold text-emerald-800 block mb-0.5">🌟 أمثلتها:</span>
+                      <p class="text-slate-800 font-black text-base">١) جوجل (Google)</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white shadow flex items-center justify-center font-black text-2xl text-blue-600">
+                      G
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-sky-500 font-bold pt-2">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة 3: خصائص المواقع الموثوقة وشروط البحث -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 3)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-emerald-300/40">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 3</span>
+                <span class="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  🛡️🏛️
+                </div>
+                <h4 class="text-2xl font-black">شروط البحث وخصائص المواقع الموثوقة</h4>
+                <p class="text-emerald-100 text-sm">ما القواعد الذكية للحصول على نتائج صحيحة؟</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 انقر لقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-6 flex flex-col justify-between border-4 border-emerald-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-emerald-100 pb-2.5 mb-3">
+                  <span class="text-emerald-700 font-black text-lg flex items-center gap-2">
+                    <span>🛡️</span> شروط استخدام محركات البحث
+                  </span>
+                  <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">قاعدتان ذهبيتان</span>
+                </div>
+
+                <div class="space-y-3 text-sm sm:text-base">
+                  <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 flex items-start gap-3">
+                    <span class="text-xl mt-0.5">🔑</span>
+                    <p class="text-slate-700 font-bold leading-relaxed">
+                      يفضل استخدام <strong class="text-emerald-800 bg-white px-2 py-0.5 rounded-lg border border-emerald-200">(كلمات مفتاحية)</strong> دقيقة عند استخدامها.
+                    </p>
+                  </div>
+
+                  <div class="bg-teal-50 p-3.5 rounded-2xl border border-teal-200 flex items-start gap-3">
+                    <span class="text-xl mt-0.5">🏛️</span>
+                    <p class="text-slate-700 font-bold leading-relaxed">
+                      يجب اختيار النتائج من <strong class="text-teal-800 bg-white px-2 py-0.5 rounded-lg border border-teal-200">المواقع التعليمية أو الرسمية</strong>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="text-left text-xs text-emerald-600 font-bold pt-2">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة 4: صفات الباحث الرقمي المسؤول الخمس -->
+        <div class="flip-card perspective-1000 h-80 sm:h-80" onclick="flipCard(this, 4)">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white p-6 flex flex-col items-center justify-between text-center border-4 border-amber-200/50">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">البطاقة 4</span>
+                <span class="bg-white text-orange-700 px-2.5 py-0.5 rounded-full text-xs font-extrabold card-status-badge">+10 نقاط</span>
+              </div>
+              <div class="space-y-3 my-auto">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-white/20 flex items-center justify-center text-5xl shadow-inner">
+                  🧑‍🎓⭐
+                </div>
+                <h4 class="text-2xl font-black">خصائص الموقع الجيد والباحث المسؤول الخمس</h4>
+                <p class="text-amber-100 text-sm">اكتشف الصفات الخمس للباحث الرقمي المسؤول</p>
+              </div>
+              <div class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
+                <span>🔄 انقر لقلب البطاقة</span>
+              </div>
+            </div>
+
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-white p-5 flex flex-col justify-between border-4 border-orange-500 custom-scroll overflow-y-auto">
+              <div>
+                <div class="flex items-center justify-between border-b border-orange-100 pb-2 mb-2.5">
+                  <span class="text-orange-700 font-black text-base sm:text-lg flex items-center gap-1.5">
+                    <span>🧑‍🎓</span> صفات الباحث الرقمي المسؤول (5)
+                  </span>
+                  <span class="text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-bold">5 صفات</span>
+                </div>
+
+                <ul class="space-y-1.5 text-xs sm:text-sm font-bold text-slate-700">
+                  <li class="flex items-center gap-2 bg-orange-50/80 px-3 py-1.5 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-orange-500 text-white text-xs flex items-center justify-center shrink-0">١</span>
+                    <span>يختار مصادر موثوقة عند البحث.</span>
+                  </li>
+                  <li class="flex items-center gap-2 bg-amber-50/80 px-3 py-1.5 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-xs flex items-center justify-center shrink-0">٢</span>
+                    <span>يستخدم التكنولوجيا بذكاء.</span>
+                  </li>
+                  <li class="flex items-center gap-2 bg-orange-50/80 px-3 py-1.5 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-orange-500 text-white text-xs flex items-center justify-center shrink-0">٣</span>
+                    <span>يقدر قيمة المعلومات.</span>
+                  </li>
+                  <li class="flex items-center gap-2 bg-amber-50/80 px-3 py-1.5 rounded-xl">
+                    <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-xs flex items-center justify-center shrink-0">٤</span>
+                    <span>ينشر المعرفة بشكل نافع وآمن.</span>
+                  </li>
+                  <li class="flex items-center gap-2 bg-rose-50/90 px-3 py-1.5 rounded-xl border border-rose-200">
+                    <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shrink-0">٥</span>
+                    <span>يظهر احترامه لـ <strong class="text-rose-700">(حقوق الملكية الفكرية)</strong>.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="text-left text-xs text-orange-500 font-bold pt-1">🔄 انقر للعودة للواجهة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- بانر القاعدة الذهبية -->
+      <div class="rounded-3xl bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-2 border-amber-400 p-6 sm:p-7 shadow-lg shadow-amber-200/40">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-right gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-500 text-white flex items-center justify-center text-4xl shadow-md shrink-0">
+              👑
+            </div>
+            <div class="space-y-1.5">
+              <div class="inline-block bg-amber-500 text-white text-xs font-extrabold px-3 py-0.5 rounded-full">
+                القاعدة الذهبية للباحث الذكي
+              </div>
+              <h4 class="text-lg sm:text-xl font-black text-amber-950">
+                تحقق دائماً من عنوان الموقع ومصدره قبل اعتماد المعلومة!
+              </h4>
+              <p class="text-amber-900 text-sm sm:text-base font-semibold leading-relaxed">
+                استخدم كلمات مفتاحية دقيقة في محرك البحث (مثل جوجل)، واختر النتائج من <strong>المواقع التعليمية أو الرسمية</strong> فقط، ولا تنسَ أبداً كتابة <strong>أسماء المصادر</strong> في نهاية مشروعك احتراماً لحقوق الملكية الفكرية.
+              </p>
+            </div>
+          </div>
+
+          <button onclick="switchStage(2)"
+            class="shrink-0 w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-indigo-200 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+            <span>انتقل لمحاكي فحص المواقع</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- المرحلة الثانية: محاكي فحص المواقع (2. محاكي فحص المواقع)   -->
+    <!-- ========================================================= -->
+    <section id="stage-2" class="stage-section hidden animate-pop-in space-y-6">
+      
+      <!-- مقدمة المرحلة ومؤشر التقدم -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-right">
+          <span class="text-xs font-extrabold text-sky-600 bg-sky-50 px-3 py-1 rounded-full">المرحلة الثانية • تطبيق عملي</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">محاكي فحص المواقع الذكي 🖥️</h2>
+          <p class="text-slate-600 text-sm sm:text-base">اقرأ بطاقة الموقع أو سلوك البحث بعناية، ثم قرر هل هو موثوق وجيد أم غير موثوق!</p>
+        </div>
+
+        <!-- عداد تقدم المواقف الخمسة -->
+        <div class="bg-indigo-50 px-5 py-3 rounded-2xl border border-indigo-100 text-center shrink-0">
+          <div class="text-xs font-bold text-indigo-600 mb-1">تقدم الفحص</div>
+          <div id="simProgressText" class="text-xl font-black text-indigo-900">الموقف 1 من 5</div>
+          <div class="flex gap-1.5 mt-2 justify-center" id="simDots">
+            <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+            <span class="w-3 h-3 rounded-full bg-indigo-200"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- نافذة المتصفح التفاعلي (المحاكي) -->
+      <div id="simulatorCard" class="bg-white rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden transition-all">
+        <!-- شريط المتصفح العلوي -->
+        <div class="bg-slate-800 text-white px-4 py-3 flex items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="flex-1 bg-slate-700/90 rounded-xl px-3.5 py-1.5 flex items-center gap-2 text-xs sm:text-sm text-sky-300 font-mono overflow-hidden" dir="ltr">
+            <span>🔒</span>
+            <span id="simUrl" class="truncate">https://www.moe.gov.eg/smart-learning</span>
+          </div>
+          <span class="text-xs bg-indigo-500/30 text-indigo-200 px-2.5 py-1 rounded-lg font-bold hidden sm:inline">فاحص الأمان</span>
+        </div>
+
+        <!-- محتوى بطاقة الموقف داخل المحاكي -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 bg-gradient-to-br from-slate-50 to-indigo-50/50 p-5 sm:p-6 rounded-2xl border border-slate-200/80">
+            <div id="simIcon" class="w-20 h-20 rounded-2xl bg-white shadow-md flex items-center justify-center text-5xl shrink-0">
+              🏛️
+            </div>
+            <div class="space-y-2 text-center sm:text-right flex-1">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span id="simBadge" class="text-xs font-extrabold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">موقع تعليمي رسمي</span>
+                <span id="simKeywordTag" class="text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">كلمات مفتاحية دقيقة</span>
+              </div>
+              <h3 id="simTitle" class="text-xl sm:text-2xl font-black text-slate-800">
+                بوابة وزارة التربية والتعليم للمناهج الرقمية
+              </h3>
+              <p id="simDesc" class="text-slate-700 text-base sm:text-lg leading-relaxed font-medium">
+                موقع تعليمي رسمي تابع لوزارة التربية والتعليم، تم الوصول إليه عبر محرك البحث جوجل باستخدام كلمات مفتاحية دقيقة، ويعرض معلومات موثقة ومصادرها واضحة.
+              </p>
+            </div>
+          </div>
+
+          <!-- أزرار القرار للتلميذ -->
+          <div id="simButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <button onclick="evaluateSite(true)"
+              class="group flex items-center justify-center gap-3 py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg shadow-lg shadow-emerald-200 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span class="text-2xl group-hover:scale-125 transition">✅</span>
+              <span>موثوق وجيد</span>
+            </button>
+
+            <button onclick="evaluateSite(false)"
+              class="group flex items-center justify-center gap-3 py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-black text-lg shadow-lg shadow-rose-200 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span class="text-2xl group-hover:scale-125 transition">❌</span>
+              <span>غير موثوق</span>
+            </button>
+          </div>
+
+          <!-- صندوق التغذية الراجعة الفورية -->
+          <div id="simFeedback" class="hidden rounded-2xl p-5 border-2 animate-pop-in space-y-4">
+            <div class="flex items-start gap-3.5">
+              <span id="feedbackEmoji" class="text-3xl sm:text-4xl">🎉</span>
+              <div class="space-y-1 flex-1">
+                <h4 id="feedbackHeading" class="text-lg sm:text-xl font-black">أحسنت! إجابة صحيحة</h4>
+                <p id="feedbackText" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button id="nextSimBtn" onclick="nextScenario()"
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition active:scale-95 flex items-center gap-2">
+                <span>الموقف التالي</span>
+                <span>⬅️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط التنقل السريع بين المواقف المحلولة -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white/80 p-4 rounded-2xl border border-slate-200">
+        <div class="flex items-center gap-2 flex-wrap" id="scenarioSelectorPills">
+          <!-- يتم تعبئتها برمجياً -->
+        </div>
+        <button id="goToStage3Btn" onclick="switchStage(3)"
+          class="hidden bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+          <span>انتقل للعبة التوصيل الذكي</span>
+          <span>🧩</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- المرحلة الثالثة: لعبة التوصيل الذكي (3. طابق المفاهيم)      -->
+    <!-- ========================================================= -->
+    <section id="stage-3" class="stage-section hidden animate-pop-in space-y-6">
+
+      <!-- رأس المرحلة الثالثة -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-purple-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-right">
+          <span class="text-xs font-extrabold text-purple-600 bg-purple-50 px-3 py-1 rounded-full">المرحلة الثالثة • تحدي التوصيل</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">لعبة التوصيل الذكي 🧩</h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            انقر على المفهوم في العمود الأيمن، ثم انقر على الوصف أو الخاصية المناسبة له في العمود الأيسر!
+          </p>
+        </div>
+
+        <div class="bg-purple-50 px-5 py-3 rounded-2xl border border-purple-100 text-center shrink-0">
+          <div class="text-xs font-bold text-purple-600">المطابقات المكتملة</div>
+          <div id="matchProgressText" class="text-2xl font-black text-purple-900">0 / 5</div>
+        </div>
+      </div>
+
+      <!-- رسالة توجيهية تفاعلية داخل اللعبة -->
+      <div id="matchHintBar" class="bg-indigo-600 text-white text-center py-2.5 px-4 rounded-2xl font-bold text-sm sm:text-base shadow">
+        👆 اختر بطاقة من عمود (المفاهيم) للبدء بالمطابقة
+      </div>
+
+      <!-- لوحة لعبة المطابقة (عمودان متجاوبان) -->
+      <div id="matchingBoard" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- العمود الأيمن: المفاهيم -->
+        <div class="space-y-3">
+          <div class="bg-sky-600 text-white font-extrabold py-2.5 px-4 rounded-2xl text-center shadow-sm">
+            📌 المفاهيم الأساسية
+          </div>
+          <div id="leftColumn" class="space-y-3">
+            <!-- يتم توليد البطاقات برمجياً -->
+          </div>
+        </div>
+
+        <!-- العمود الأيسر: الخصائص والأوصاف -->
+        <div class="space-y-3">
+          <div class="bg-purple-600 text-white font-extrabold py-2.5 px-4 rounded-2xl text-center shadow-sm">
+            ✨ الوظيفة والخاصية المناسبة
+          </div>
+          <div id="rightColumn" class="space-y-3">
+            <!-- يتم توليد البطاقات برمجياً بترتيب عشوائي -->
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة التهنئة الاحتفالية عند إتمام اللعبة -->
+      <div id="celebrationCard" class="hidden animate-pop-in rounded-3xl bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 p-1.5 shadow-2xl">
+        <div class="bg-white rounded-[1.35rem] p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+          <div class="inline-block animate-bounce text-6xl sm:text-7xl">🏆🎉</div>
+          
+          <div class="space-y-2">
+            <span class="inline-block bg-amber-100 text-amber-900 font-extrabold px-4 py-1 rounded-full text-sm">
+              وسام التميز الرقمي
+            </span>
+            <h3 class="text-2xl sm:text-4xl font-black text-slate-800">
+              مبارك لك يا بطل! لقد أصبحت <span class="text-indigo-600">باحثاً رقمياً ذكياً</span>
+            </h3>
+            <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto font-medium">
+              أتممت بنجاح جميع مراحل درس "البحث الذكي عبر الإنترنت" وأثبتَّ قدرتك على اختيار المصادر الموثوقة واحترام الملكية الفكرية.
+            </p>
+          </div>
+
+          <!-- عرض مجموع النقاط الكلي -->
+          <div class="max-w-sm mx-auto bg-gradient-to-r from-indigo-50 via-purple-50 to-sky-50 border-2 border-indigo-200 rounded-3xl p-5 shadow-inner">
+            <div class="text-sm font-bold text-indigo-700 mb-1">مجموع النقاط الكلي الذي جمعته</div>
+            <div class="flex items-center justify-center gap-2 text-4xl sm:text-5xl font-black text-amber-500">
+              <span>⭐</span>
+              <span id="finalTotalScore" class="text-indigo-900">0</span>
+              <span class="text-lg text-slate-500 font-bold">نقطة</span>
+            </div>
+          </div>
+
+          <!-- زر إعادة النشاط -->
+          <div class="pt-2">
+            <button onclick="resetActivity()"
+              class="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-lg shadow-emerald-200 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span>🔄</span>
+              <span>إعادة النشاط من البداية</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- السكربت التفاعلي للتطبيق -->
+  <script>
+    // =========================================================
+    // 1. إدارة الحالة العامة والنقاط والمؤثرات الصوتية
+    // =========================================================
+    let totalScore = 0;
+    let soundEnabled = true;
+    const flippedCardsSet = new Set();
+
+    // تهيئة محرك الصوت البسيط باستخدام Tone.js دون روابط خارجية
+    let synth = null;
+    function initAudio() {
+      if (!synth && typeof Tone !== 'undefined') {
+        synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        synth.volume.value = -8;
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (Tone.context.state !== 'running') Tone.start();
+        synth.triggerAttackRelease('C5', '32n');
+      } catch (e) {}
+    }
+
+    function playSuccessSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (Tone.context.state !== 'running') Tone.start();
+        const now = Tone.now();
+        synth.triggerAttackRelease('C5', '16n', now);
+        synth.triggerAttackRelease('E5', '16n', now + 0.08);
+        synth.triggerAttackRelease('G5', '8n', now + 0.16);
+      } catch (e) {}
+    }
+
+    function playErrorSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (Tone.context.state !== 'running') Tone.start();
+        const now = Tone.now();
+        synth.triggerAttackRelease('E3', '16n', now);
+        synth.triggerAttackRelease('C3', '8n', now + 0.1);
+      } catch (e) {}
+    }
+
+    function playCelebrationSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (Tone.context.state !== 'running') Tone.start();
+        const now = Tone.now();
+        synth.triggerAttackRelease('C5', '16n', now);
+        synth.triggerAttackRelease('E5', '16n', now + 0.1);
+        synth.triggerAttackRelease('G5', '16n', now + 0.2);
+        synth.triggerAttackRelease('C6', '4n', now + 0.3);
+      } catch (e) {}
+    }
+
+    // تحديث النقاط مع حركة تكبير لطيفة للشارة
+    function addScore(points) {
+      totalScore += points;
+      const scoreEl = document.getElementById('scoreValue');
+      const badgeEl = document.getElementById('scoreBadge');
+      scoreEl.textContent = totalScore;
+      badgeEl.classList.add('scale-110');
+      setTimeout(() => badgeEl.classList.remove('scale-110'), 300);
+    }
+
+    // التنقل بين المراحل الثلاث
+    function switchStage(stageNum) {
+      playClickSound();
+      document.querySelectorAll('.stage-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`stage-${stageNum}`);
+      activeSec.classList.remove('hidden');
+
+      // تحديث أزرار التبويب
+      document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
+        const num = idx + 1;
+        const circle = tab.querySelector('span:first-child');
+        if (num === stageNum) {
+          tab.className = 'stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-indigo-200';
+          circle.className = 'w-6 h-6 rounded-full bg-white/25 flex items-center justify-center font-extrabold';
+        } else {
+          tab.className = 'stage-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm md:text-base transition-all duration-300 bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200';
+          circle.className = 'w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // 2. منطق المرحلة الأولى: البطاقات ثلاثية الأبعاد القابلة للقلب
+    // =========================================================
+    function flipCard(cardElement, cardId) {
+      cardElement.classList.toggle('flipped');
+      playClickSound();
+
+      // منح النقاط عند استكشاف البطاقة لأول مرة
+      if (!flippedCardsSet.has(cardId)) {
+        flippedCardsSet.add(cardId);
+        addScore(10);
+        const badge = cardElement.querySelector('.card-status-badge');
+        if (badge) {
+          badge.textContent = 'تم الاستكشاف ✓';
+          badge.classList.remove('bg-amber-300', 'text-amber-950', 'bg-white', 'text-orange-700');
+          badge.classList.add('bg-emerald-400', 'text-emerald-950');
+        }
+        document.getElementById('flippedCounter').textContent = `البطاقات المستكشفة: ${flippedCardsSet.size} من 4`;
+      }
+    }
+
+    // =========================================================
+    // 3. منطق المرحلة الثانية: محاكي فحص المواقع (5 مواقف)
+    // =========================================================
+    const scenarios = [
+      {
+        url: 'https://www.moe.gov.eg/digital-lessons',
+        icon: '🏛️',
+        badge: 'موقع تعليمي رسمي',
+        keywordTag: 'كلمات مفتاحية دقيقة',
+        title: 'بوابة وزارة التربية والتعليم للمناهج الرقمية',
+        desc: 'موقع تعليمي رسمي تابع لوزارة التربية والتعليم، تم الوصول إليه عبر محرك البحث جوجل باستخدام كلمات مفتاحية دقيقة، ويعرض دروساً موثقة.',
+        isTrusted: true,
+        reason: 'هذا الموقع موثوق وجيد لأننا استخدمنا كلمات مفتاحية دقيقة واخترنا نتيجة من موقع تعليمي رسمي مطابق لشروط البحث الذكي.'
+      },
+      {
+        url: 'http://unknown-forum-copy123.net/post99',
+        icon: '🕵️',
+        badge: 'منتدى مجهول الهوية',
+        keywordTag: 'بدون ذكر المصادر',
+        title: 'منتدى ينسخ أبحاث الآخرين دون ذكر المصدر',
+        desc: 'منتدى مجهول الهوية ينشر معلومات غير مؤكدة وينسخ أبحاث الآخرين ومشاريعهم دون أن يذكر أسماء المصادر في النهاية.',
+        isTrusted: false,
+        reason: 'هذا الموقع غير موثوق لأنه ليس موقعاً تعليمياً أو رسمياً، كما أنه ينتهك حقوق الملكية الفكرية بعدم ذكر أسماء المصادر.'
+      },
+      {
+        url: 'https://school-projects.edu.sa/science-report',
+        icon: '📑',
+        badge: 'مشروع بحثي مسؤول',
+        keywordTag: 'احترام الملكية الفكرية',
+        title: 'عرض تقديمي يذكر أسماء المصادر الرسمية في نهايته',
+        desc: 'باحث أعدّ عرضاً تقديمياً باستخدام محرك البحث جوجل، وكتب في الشريحة الأخيرة قائمة بأسماء المصادر الرسمية التي اعتمد عليها.',
+        isTrusted: true,
+        reason: 'تصرف موثوق وممتاز! ذكر أسماء المصادر في نهاية المشروع أو العرض التقديمي يدل على احترام حقوق الآخرين (حقوق الملكية الفكرية).'
+      },
+      {
+        url: 'http://free-prizes-random-ads.xyz/win',
+        icon: '⚠️',
+        badge: 'موقع إعلاني عشوائي',
+        keywordTag: 'كلمات بحث عامة وغير دقيقة',
+        title: 'صفحة إعلانات عشوائية تطلب بيانات شخصية',
+        desc: 'موقع إعلاني عشوائي ظهر عند كتابة كلمات عامة غير دقيقة في محرك البحث، ويطلب مشاركة معلومات غير آمنة دون أي مصدر علمي.',
+        isTrusted: false,
+        reason: 'موقع غير موثوق! يجب استخدام كلمات مفتاحية دقيقة والابتعاد عن المواقع العشوائية وغير الآمنة التي لا تتبع جهات رسمية.'
+      },
+      {
+        url: 'https://www.ekb.eg/knowledge-platform',
+        icon: '📚',
+        badge: 'منصة علمية موثوقة',
+        keywordTag: 'نشر المعرفة بشكل نافع وآمن',
+        title: 'منصة علمية رسمية تنشر المعرفة بشكل نافع وآمن',
+        desc: 'منصة معرفية معتمدة تقدم مقالات علمية للطلاب وتلتزم بنشر المعرفة بشكل نافع وآمن مع حفظ حقوق المؤلفين والمصادر.',
+        isTrusted: true,
+        reason: 'رائع! هذه المنصة تجسد صفات الباحث الرقمي المسؤول: اختيار مصادر موثوقة، ونشر المعرفة بشكل نافع وآمن، واحترام الملكية الفكرية.'
+      }
+    ];
+
+    let currentSimIndex = 0;
+    const solvedScenarios = new Array(scenarios.length).fill(false);
+
+    function renderScenario(index) {
+      currentSimIndex = index;
+      const item = scenarios[index];
+
+      document.getElementById('simUrl').textContent = item.url;
+      document.getElementById('simIcon').textContent = item.icon;
+      document.getElementById('simBadge').textContent = item.badge;
+      document.getElementById('simKeywordTag').textContent = item.keywordTag;
+      document.getElementById('simTitle').textContent = item.title;
+      document.getElementById('simDesc').textContent = item.desc;
+
+      // تحديث مؤشر التقدم
+      document.getElementById('simProgressText').textContent = `الموقف ${index + 1} من ${scenarios.length}`;
+      const dotsContainer = document.getElementById('simDots');
+      dotsContainer.innerHTML = scenarios.map((_, idx) => {
+        let color = 'bg-indigo-200';
+        if (solvedScenarios[idx]) color = 'bg-emerald-500';
+        else if (idx === index) color = 'bg-indigo-600 scale-125';
+        return `<span class="w-3 h-3 rounded-full transition-all ${color}"></span>`;
+      }).join('');
+
+      // إخفاء التغذية الراجعة وإظهار أزرار القرار إذا لم يُحل بعد
+      const feedbackBox = document.getElementById('simFeedback');
+      const btnsBox = document.getElementById('simButtons');
+
+      if (solvedScenarios[index]) {
+        btnsBox.classList.add('hidden');
+        showFeedbackUI(true, item.reason, true);
+      } else {
+        feedbackBox.classList.add('hidden');
+        btnsBox.classList.remove('hidden');
+      }
+
+      renderScenarioPills();
+    }
+
+    function evaluateSite(userChoice) {
+      const item = scenarios[currentSimIndex];
+      const isCorrect = (userChoice === item.isTrusted);
+      const simCard = document.getElementById('simulatorCard');
+
+      if (isCorrect) {
+        playSuccessSound();
+        if (!solvedScenarios[currentSimIndex]) {
+          solvedScenarios[currentSimIndex] = true;
+          addScore(15);
+        }
+        document.getElementById('simButtons').classList.add('hidden');
+        showFeedbackUI(true, item.reason, false);
+        renderScenarioPills();
+
+        // إذا تم حل جميع المواقف الخمسة، أظهر زر الانتقال للمرحلة الثالثة
+        if (solvedScenarios.every(Boolean)) {
+          document.getElementById('goToStage3Btn').classList.remove('hidden');
+        }
+      } else {
+        playErrorSound();
+        simCard.classList.add('animate-shake');
+        setTimeout(() => simCard.classList.remove('animate-shake'), 450);
+        showFeedbackUI(false, 'تأمل وصف الموقع مرة أخرى! تذكر: الموقع الجيد والموثوق يكون تعليمياً أو رسمياً، ويستخدم كلمات مفتاحية دقيقة، ويحترم حقوق الملكية الفكرية بذكر المصادر.', false);
+      }
+    }
+
+    function showFeedbackUI(isSuccess, message, alreadySolved) {
+      const feedbackBox = document.getElementById('simFeedback');
+      const emoji = document.getElementById('feedbackEmoji');
+      const heading = document.getElementById('feedbackHeading');
+      const text = document.getElementById('feedbackText');
+      const nextBtn = document.getElementById('nextSimBtn');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+
+      if (isSuccess) {
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+        emoji.textContent = '🎉';
+        heading.textContent = alreadySolved ? 'تم فحص هذا الموقف بنجاح!' : 'أحسنت! قرار ذكي وصحيح (+15 نقطة)';
+        text.textContent = message;
+        nextBtn.classList.remove('hidden');
+
+        if (currentSimIndex === scenarios.length - 1 && solvedScenarios.every(Boolean)) {
+          nextBtn.innerHTML = '<span>انتقل للعبة التوصيل الذكي</span><span>🧩</span>';
+          nextBtn.onclick = () => switchStage(3);
+        } else {
+          nextBtn.innerHTML = '<span>الموقف التالي</span><span>⬅️</span>';
+          nextBtn.onclick = nextScenario;
+        }
+      } else {
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+        emoji.textContent = '💡';
+        heading.textContent = 'حاول مرة أخرى أيها الباحث الذكي!';
+        text.textContent = message;
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    function nextScenario() {
+      playClickSound();
+      const nextIdx = (currentSimIndex + 1) % scenarios.length;
+      renderScenario(nextIdx);
+    }
+
+    function renderScenarioPills() {
+      const container = document.getElementById('scenarioSelectorPills');
+      container.innerHTML = scenarios.map((_, idx) => {
+        const active = idx === currentSimIndex;
+        const done = solvedScenarios[idx];
+        let style = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (done) style = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        if (active) style += ' ring-2 ring-indigo-500 font-black';
+        return `<button onclick="renderScenario(${idx})" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition ${style}">
+          موقف ${idx + 1} ${done ? '✅' : ''}
+        </button>`;
+      }).join('');
+    }
+
+    // =========================================================
+    // 4. منطق المرحلة الثالثة: لعبة التوصيل الذكي (طابق المفاهيم)
+    // =========================================================
+    const matchPairsData = [
+      {
+        id: 1,
+        concept: '🔍 محركات البحث',
+        definition: 'تساعدنا على الوصول إلى المعلومات التي نحتاجها بسرعة (مثل جوجل).'
+      },
+      {
+        id: 2,
+        concept: '🔑 الكلمات المفتاحية الدقيقة',
+        definition: 'شرط أساسي للحصول على نتائج دقيقة عند استخدام محركات البحث.'
+      },
+      {
+        id: 3,
+        concept: '🏛️ المواقع التعليمية أو الرسمية',
+        definition: 'المصادر الموثوقة التي يجب اختيار نتائج البحث منها.'
+      },
+      {
+        id: 4,
+        concept: '©️ احترام الملكية الفكرية',
+        definition: 'احترام حقوق الآخرين بذكر أسماء المصادر في نهاية المشروع أو العرض التقديمي.'
+      },
+      {
+        id: 5,
+        concept: '🧑‍🎓 الباحث الرقمي المسؤول',
+        definition: 'يستخدم التكنولوجيا بذكاء ويقدر قيمة المعلومات وينشر المعرفة بشكل نافع وآمن.'
+      }
+    ];
+
+    const pairColors = [
+      'bg-sky-100 border-sky-500 text-sky-950',
+      'bg-purple-100 border-purple-500 text-purple-950',
+      'bg-emerald-100 border-emerald-500 text-emerald-950',
+      'bg-amber-100 border-amber-500 text-amber-950',
+      'bg-rose-100 border-rose-500 text-rose-950'
+    ];
+
+    let selectedConceptId = null;
+    const matchedIds = new Set();
+
+    function initMatchingGame() {
+      selectedConceptId = null;
+      matchedIds.clear();
+      document.getElementById('matchProgressText').textContent = `0 / ${matchPairsData.length}`;
+      document.getElementById('celebrationCard').classList.add('hidden');
+      document.getElementById('matchingBoard').classList.remove('hidden');
+      document.getElementById('matchHintBar').classList.remove('hidden');
+      document.getElementById('matchHintBar').textContent = '👆 اختر بطاقة من عمود (المفاهيم) للبدء بالمطابقة';
+
+      const leftCol = document.getElementById('leftColumn');
+      const rightCol = document.getElementById('rightColumn');
+
+      // عرض المفاهيم في العمود الأيمن
+      leftCol.innerHTML = matchPairsData.map(item => `
+        <button id="concept-${item.id}" onclick="selectConcept(${item.id})"
+          class="w-full text-right p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 shadow-sm font-extrabold text-slate-800 text-base sm:text-lg transition-all duration-200 flex items-center justify-between gap-2">
+          <span>${item.concept}</span>
+          <span class="status-icon text-sm text-slate-400">⚪</span>
+        </button>
+      `).join('');
+
+      // خلط الأوصاف عشوائياً في العمود الأيسر
+      const shuffledDefs = [...matchPairsData].sort(() => Math.random() - 0.5);
+      rightCol.innerHTML = shuffledDefs.map(item => `
+        <button id="def-${item.id}" onclick="selectDefinition(${item.id})"
+          class="w-full text-right p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-purple-400 shadow-sm font-bold text-slate-700 text-sm sm:text-base leading-relaxed transition-all duration-200 flex items-center justify-between gap-2">
+          <span>${item.definition}</span>
+          <span class="status-icon text-sm text-slate-400 shrink-0">⚪</span>
+        </button>
+      `).join('');
+    }
+
+    function selectConcept(id) {
+      if (matchedIds.has(id)) return;
+      playClickSound();
+      selectedConceptId = id;
+
+      // تحديث مظهر أزرار المفاهيم غير المطابقة
+      matchPairsData.forEach(item => {
+        if (!matchedIds.has(item.id)) {
+          const btn = document.getElementById(`concept-${item.id}`);
+          if (item.id === id) {
+            btn.className = 'w-full text-right p-4 rounded-2xl bg-sky-50 border-2 border-sky-600 ring-4 ring-sky-200 shadow-md font-extrabold text-sky-900 text-base sm:text-lg transition-all duration-200 flex items-center justify-between gap-2';
+            btn.querySelector('.status-icon').textContent = '🔵';
+          } else {
+            btn.className = 'w-full text-right p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 shadow-sm font-extrabold text-slate-800 text-base sm:text-lg transition-all duration-200 flex items-center justify-between gap-2';
+            btn.querySelector('.status-icon').textContent = '⚪';
+          }
+        }
+      });
+
+      document.getElementById('matchHintBar').textContent = '✨ ممتاز! الآن اختر الوصف المناسب له من العمود المقابل';
+    }
+
+    function selectDefinition(defId) {
+      if (matchedIds.has(defId)) return;
+
+      if (selectedConceptId === null) {
+        playErrorSound();
+        const hint = document.getElementById('matchHintBar');
+        hint.textContent = '⚠️ اختر مفهوماً من العمود الأيمن أولاً قبل اختيار الوصف!';
+        hint.classList.add('animate-shake');
+        setTimeout(() => hint.classList.remove('animate-shake'), 400);
+        return;
+      }
+
+      const defBtn = document.getElementById(`def-${defId}`);
+
+      if (selectedConceptId === defId) {
+        // مطابقة صحيحة!
+        playSuccessSound();
+        matchedIds.add(defId);
+        addScore(15);
+
+        const colorClass = pairColors[(defId - 1) % pairColors.length];
+        const conceptBtn = document.getElementById(`concept-${defId}`);
+
+        conceptBtn.className = `w-full text-right p-4 rounded-2xl border-2 font-extrabold text-base sm:text-lg transition-all flex items-center justify-between gap-2 cursor-default ${colorClass}`;
+        conceptBtn.querySelector('.status-icon').textContent = '✅';
+
+        defBtn.className = `w-full text-right p-4 rounded-2xl border-2 font-bold text-sm sm:text-base leading-relaxed transition-all flex items-center justify-between gap-2 cursor-default ${colorClass}`;
+        defBtn.querySelector('.status-icon').textContent = '✅';
+
+        selectedConceptId = null;
+        document.getElementById('matchProgressText').textContent = `${matchedIds.size} / ${matchPairsData.length}`;
+        document.getElementById('matchHintBar').textContent = '🎉 أحسنت! مطابقة صحيحة (+15 نقطة). واصل التوصيل!';
+
+        // التحقق من اكتمال جميع المطابقات الخمس
+        if (matchedIds.size === matchPairsData.length) {
+          setTimeout(triggerGrandCelebration, 600);
+        }
+      } else {
+        // مطابقة خاطئة
+        playErrorSound();
+        defBtn.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50');
+        document.getElementById('matchHintBar').textContent = '❌ ليست مطابقة صحيحة، حاول مرة أخرى!';
+        setTimeout(() => {
+          defBtn.classList.remove('animate-shake', 'border-rose-500', 'bg-rose-50');
+        }, 500);
+      }
+    }
+
+    // إطلاق قصاصات الاحتفال وعرض بطاقة التهنئة النهائية
+    function triggerGrandCelebration() {
+      playCelebrationSound();
+      document.getElementById('matchHintBar').classList.add('hidden');
+      document.getElementById('finalTotalScore').textContent = totalScore;
+      const celebCard = document.getElementById('celebrationCard');
+      celebCard.classList.remove('hidden');
+      celebCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // إطلاق قصاصات الاحتفال الملونة (Confetti)
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 110,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+        setTimeout(() => {
+          confetti({
+            particleCount: 70,
+            angle: 60,
+            spread: 65,
+            origin: { x: 0 }
+          });
+          confetti({
+            particleCount: 70,
+            angle: 120,
+            spread: 65,
+            origin: { x: 1 }
+          });
+        }, 350);
+      }
+    }
+
+    // =========================================================
+    // 5. إعادة ضبط النشاط بالكامل وتصفير النقاط
+    // =========================================================
+    function resetActivity() {
+      playClickSound();
+      // تصفير النقاط
+      totalScore = 0;
+      document.getElementById('scoreValue').textContent = '0';
+
+      // إعادة ضبط البطاقات الأربع
+      flippedCardsSet.clear();
+      document.getElementById('flippedCounter').textContent = 'البطاقات المستكشفة: 0 من 4';
+      document.querySelectorAll('.flip-card').forEach((card, i) => {
+        card.classList.remove('flipped');
+        const badge = card.querySelector('.card-status-badge');
+        if (badge) {
+          badge.textContent = '+10 نقاط';
+          badge.classList.remove('bg-emerald-400', 'text-emerald-950');
+          if (i === 3) {
+            badge.classList.add('bg-white', 'text-orange-700');
+          } else {
+            badge.classList.add('bg-amber-300', 'text-amber-950');
+          }
+        }
+      });
+
+      // إعادة ضبط محاكي المواقع
+      solvedScenarios.fill(false);
+      document.getElementById('goToStage3Btn').classList.add('hidden');
+      renderScenario(0);
+
+      // إعادة ضبط لعبة التوصيل الذكي
+      initMatchingGame();
+
+      // العودة للمرحلة الأولى
+      switchStage(1);
+    }
+
+    // تهيئة التطبيق عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScenario(0);
+      initMatchingGame();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>درس المجموعات في Microsoft Edge - للصف الخامس الابتدائي</title>
+    <!-- استدعاء مكتبة Tailwind CSS للتنسيق -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استدعاء خط Cairo و Tajawal من Google Fonts لوضوح القراءة للأطفال -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'bounce-slow': 'bounce 2.5s infinite',
+                        'pulse-ring': 'pulseRing 1.8s infinite',
+                        'pop-in': 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pulseRing: {
+                            '0%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.7)' },
+                            '70%': { boxShadow: '0 0 0 12px rgba(245, 158, 11, 0)' },
+                            '100%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.85) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px), radial-gradient(#bae6fd 1.5px, #f0f9ff 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            overflow-x: hidden;
+        }
+
+        /* تأثيرات البطاقات ثلاثية الأبعاد والظلال الطفولية */
+        .kid-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-bottom-width: 6px;
+        }
+        .kid-card:hover {
+            transform: translateY(-5px);
+        }
+        .kid-card:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        /* إخفاء شريط التمرير مع السماح بالتمرير */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تنسيق منطقة السحب والإفلات */
+        .drop-zone-active {
+            background-color: #eff6ff !important;
+            border-color: #2563eb !important;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-300 selection:text-slate-900 pb-16">
+
+    <!-- شريط التنقل العلوي الذكي للمحطات التعليمية -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-sky-400">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gradient-to-tr from-sky-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md animate-float">
+                    🗂️
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-sky-600 bg-sky-100 px-2.5 py-0.5 rounded-full">الصف الخامس الابتدائي</span>
+                    <h1 class="text-base sm:text-xl font-black text-slate-800 leading-tight">المجموعات في Microsoft Edge</h1>
+                </div>
+            </div>
+
+            <!-- أزرار الانتقال السريع بين محطات الدرس -->
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1">
+                <a href="#station-download" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition whitespace-nowrap">
+                    📥 1. تنزيل البرنامج
+                </a>
+                <a href="#station-steps" class="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm transition whitespace-nowrap">
+                    🪜 2. خطوات الإنشاء
+                </a>
+                <a href="#station-simulator" class="px-3 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold text-xs sm:text-sm transition whitespace-nowrap">
+                    🖥️ 3. جرب بنفسك
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الحاوية الرئيسية للدرس -->
+    <main class="max-w-5xl mx-auto px-4 pt-6 space-y-12">
+
+        <!-- ترويسة ترحيبية مبهجة -->
+        <header class="relative bg-gradient-to-l from-sky-500 via-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl overflow-hidden border-b-8 border-indigo-900">
+            <!-- دوائر زخرفية في الخلفية -->
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-12 right-10 w-52 h-52 bg-sky-300/20 rounded-full blur-xl"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-center md:text-right space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-bold text-amber-200">
+                        <span>✨</span>
+                        <span>تنظيم الأبحاث والمشروعات المدرسية بذكاء</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight drop-shadow-sm leading-tight">
+                        عنوان الدرس: <span class="text-amber-300 block sm:inline">المجموعات في Microsoft Edge</span>
+                    </h2>
+                    <p class="text-sky-100 text-base sm:text-lg font-medium leading-relaxed">
+                        تعلّم كيف تستخدم خاصية <span class="font-black text-white underline decoration-amber-300">Collections</span> لتجميع الصفحات والصور والنصوص والروابط لمشروعك المدرسي في مكان واحد مرتب!
+                    </p>
+                </div>
+
+                <!-- رسم SVG توضيحي لخاصية المجموعات -->
+                <div class="w-44 sm:w-52 shrink-0 animate-float">
+                    <svg viewBox="0 0 220 180" class="w-full h-auto drop-shadow-2xl">
+                        <!-- إطار المتصفح -->
+                        <rect x="10" y="15" width="200" height="150" rx="22" fill="#ffffff" stroke="#e0f2fe" stroke-width="4"/>
+                        <!-- الشريط العلوي -->
+                        <path d="M10 37C10 24.8497 19.8497 15 32 15H188C200.15 15 210 24.8497 210 37V52H10V37Z" fill="#0284c7"/>
+                        <!-- أيقونة المجموعات (+) في الشريط -->
+                        <rect x="26" y="24" width="22" height="20" rx="5" fill="#fbbf24"/>
+                        <path d="M37 29V39M32 34H42" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- لوحة المجموعات الجانبية -->
+                        <rect x="20" y="60" width="76" height="95" rx="10" fill="#eff6ff" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="28" y="68" width="60" height="14" rx="4" fill="#38bdf8"/>
+                        <rect x="28" y="88" width="60" height="24" rx="5" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+                        <rect x="28" y="118" width="60" height="24" rx="5" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+                        <!-- محتوى الصفحة الرئيسية -->
+                        <rect x="106" y="65" width="90" height="45" rx="8" fill="#fef3c7"/>
+                        <circle cx="132" cy="87" r="12" fill="#f59e0b"/>
+                        <rect x="150" y="78" width="38" height="6" rx="3" fill="#d97706"/>
+                        <rect x="150" y="90" width="28" height="6" rx="3" fill="#fbbf24"/>
+                        <!-- سهم السحب -->
+                        <path d="M115 95C102 95 95 98 86 100" stroke="#ef4444" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        <polygon points="84,100 91,95 90,104" fill="#ef4444"/>
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- المحطة الأولى: تنزيل البرنامج والاستعانة بالمعلم -->
+        <!-- ========================================================= -->
+        <section id="station-download" class="scroll-mt-24">
+            <div class="bg-gradient-to-br from-amber-50 to-orange-100 rounded-3xl p-6 sm:p-8 border-4 border-amber-300 shadow-lg relative overflow-hidden">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-md font-black">
+                        👨‍🏫
+                    </span>
+                    <div>
+                        <span class="text-xs font-extrabold text-amber-700">المحطة الأولى: البداية</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-amber-950">المجموعات في ميكروسوفت إيدج (Microsoft Edge)</h3>
+                    </div>
+                </div>
+
+                <!-- النص التعليمي من الدرس -->
+                <div class="bg-white/95 rounded-2xl p-5 sm:p-6 border-2 border-amber-200 shadow-sm space-y-4">
+                    <p class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed flex items-start gap-3">
+                        <span class="text-red-500 text-2xl mt-0.5">❖</span>
+                        <span>
+                            يمكنك الاستعانة بمعلمك لتنزيل البرنامج وبدء مجموعة في <span class="text-blue-700 font-black font-sans" dir="ltr">Microsoft Edge</span> من خلال الرابط التالي:
+                        </span>
+                    </p>
+
+                    <!-- صندوق الرابط الرسمي مع أدوات تفاعلية (نسخ ومعاينة) -->
+                    <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 w-full sm:w-auto overflow-hidden">
+                            <span class="text-2xl shrink-0">🔗</span>
+                            <a href="https://www.microsoft.com/en-us/edge/download" target="_blank" rel="noopener noreferrer" dir="ltr" class="font-mono text-sm sm:text-base md:text-lg font-extrabold text-blue-600 hover:text-blue-800 underline truncate">
+                                https://www.Microsoft.com/en-us/edge/download
+                            </a>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center">
+                            <button onclick="copyOfficialLink()" class="kid-card bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border-sky-900 flex items-center gap-2 cursor-pointer">
+                                <span>📋</span>
+                                <span id="copy-btn-text">نسخ الرابط</span>
+                            </button>
+                            <button onclick="toggleLinkPreview()" class="kid-card bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border-emerald-800 flex items-center gap-2 cursor-pointer">
+                                <span>👁️</span>
+                                <span>معاينة الصفحة</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة معاينة تفاعلية للرابط -->
+                    <div id="link-preview-box" class="hidden bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-2xl p-5 shadow-md animate-pop-in">
+                        <div class="flex flex-col sm:flex-row items-center gap-4">
+                            <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-4xl shrink-0 shadow">
+                                🌐
+                            </div>
+                            <div class="text-center sm:text-right space-y-1">
+                                <h4 class="font-black text-lg text-amber-200">الصفحة الرسمية لتنزيل Microsoft Edge</h4>
+                                <p class="text-sm text-sky-100 leading-relaxed">
+                                    عند فتح هذا الرابط بمساعدة معلمك أو ولي أمرك، ستجد زر <span class="bg-white/20 px-2 py-0.5 rounded font-bold font-sans" dir="ltr">Download</span> لتحميل أحدث إصدار من المتصفح مجاناً والاستمتاع بخاصية المجموعات!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- المحطة الثانية: خطوات إنشاء مجموعة في Microsoft Edge -->
+        <!-- ========================================================= -->
+        <section id="station-steps" class="scroll-mt-24">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-emerald-300 shadow-xl space-y-6">
+                <!-- عنوان القسم -->
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-emerald-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-md">
+                            🪜
+                        </span>
+                        <div>
+                            <span class="text-xs font-extrabold text-emerald-600">المحطة الثانية: التعلّم بالخطوات</span>
+                            <h3 class="text-xl sm:text-3xl font-black text-slate-800">خطوات إنشاء مجموعة في <span class="text-blue-600 font-sans" dir="ltr">Microsoft Edge</span></h3>
+                        </div>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm">
+                        👆 اضغط على كل خطوة لاستكشافها
+                    </span>
+                </div>
+
+                <!-- قائمة البطاقات الخمس التفاعلية -->
+                <div class="space-y-4">
+                    
+                    <!-- الخطوة 1 -->
+                    <div onclick="toggleStepCard(1)" id="step-card-1" class="kid-card cursor-pointer bg-gradient-to-l from-sky-50 to-white rounded-2xl p-5 border-2 border-sky-300 border-b-sky-500 shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white font-black text-2xl flex items-center justify-center shrink-0 shadow">
+                                ١
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg sm:text-xl font-black text-slate-900">
+                                    حدد المجموعات الموجودة على شريط الأدوات <span class="inline-block bg-sky-100 text-sky-800 font-sans px-2.5 py-0.5 rounded-lg text-base sm:text-lg" dir="ltr">Collections</span>
+                                </h4>
+                            </div>
+                            <span id="step-arrow-1" class="text-sky-500 text-2xl font-black transition-transform">🔽</span>
+                        </div>
+                        <div id="step-detail-1" class="hidden mt-4 pt-3 border-t border-sky-200 flex flex-col sm:flex-row items-center gap-4 text-slate-700 bg-sky-50/60 p-4 rounded-xl">
+                            <div class="w-14 h-14 bg-white rounded-xl border-2 border-sky-300 flex items-center justify-center shrink-0 shadow-sm">
+                                <!-- أيقونة Collections -->
+                                <svg viewBox="0 0 36 36" class="w-9 h-9">
+                                    <rect x="6" y="8" width="18" height="22" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                                    <rect x="12" y="5" width="18" height="22" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                                    <path d="M21 12V20M17 16H25" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <p class="font-bold text-sm sm:text-base leading-relaxed">
+                                انظر في أعلى يمين أو يسار نافذة المتصفح (بجوار شريط العنوان)، ستجد أيقونة مربعة بداخلها علامة <span class="text-sky-700 font-black">(+)</span>، هذه هي أيقونة <span class="font-sans font-bold text-sky-700" dir="ltr">Collections</span>!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 2 -->
+                    <div onclick="toggleStepCard(2)" id="step-card-2" class="kid-card cursor-pointer bg-gradient-to-l from-amber-50 to-white rounded-2xl p-5 border-2 border-amber-300 border-b-amber-500 shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white font-black text-2xl flex items-center justify-center shrink-0 shadow">
+                                ٢
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg sm:text-xl font-black text-slate-900">
+                                    اختر بدء مجموعة جديدة <span class="inline-block bg-amber-100 text-amber-900 font-sans px-2.5 py-0.5 rounded-lg text-base sm:text-lg" dir="ltr">Start a New Collection</span>
+                                </h4>
+                            </div>
+                            <span id="step-arrow-2" class="text-amber-500 text-2xl font-black transition-transform">🔽</span>
+                        </div>
+                        <div id="step-detail-2" class="hidden mt-4 pt-3 border-t border-amber-200 flex flex-col sm:flex-row items-center gap-4 text-slate-700 bg-amber-50/60 p-4 rounded-xl">
+                            <div class="px-4 py-2 bg-blue-600 text-white rounded-xl font-sans font-bold text-sm shrink-0 shadow">
+                                + Start a new collection
+                            </div>
+                            <p class="font-bold text-sm sm:text-base leading-relaxed">
+                                ستفتح لك قائمة جانبية للمجموعات؛ اضغط على الزر الموضح أعلاه لإنشاء مجلد جديد خاص بموضوع بحثك!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 3 -->
+                    <div onclick="toggleStepCard(3)" id="step-card-3" class="kid-card cursor-pointer bg-gradient-to-l from-purple-50 to-white rounded-2xl p-5 border-2 border-purple-300 border-b-purple-500 shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white font-black text-2xl flex items-center justify-center shrink-0 shadow">
+                                ٣
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg sm:text-xl font-black text-slate-900">
+                                    اكتب عنوان مجموعتك داخل الإطار
+                                </h4>
+                            </div>
+                            <span id="step-arrow-3" class="text-purple-500 text-2xl font-black transition-transform">🔽</span>
+                        </div>
+                        <div id="step-detail-3" class="hidden mt-4 pt-3 border-t border-purple-200 flex flex-col sm:flex-row items-center gap-4 text-slate-700 bg-purple-50/60 p-4 rounded-xl">
+                            <div class="px-4 py-2 bg-white border-2 border-purple-400 rounded-xl font-bold text-purple-800 text-sm shrink-0 shadow-inner">
+                                ✏️ بحث عن الفضاء والكواكب
+                            </div>
+                            <p class="font-bold text-sm sm:text-base leading-relaxed">
+                                سيظهر لك مربع نصي؛ اكتب فيه اسماً واضحاً يعبر عن موضوعك (مثل: <span class="text-purple-700">"السياحة في مصر"</span> أو <span class="text-purple-700">"الكائنات البحرية"</span>) ثم اضغط Enter.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 4 -->
+                    <div onclick="toggleStepCard(4)" id="step-card-4" class="kid-card cursor-pointer bg-gradient-to-l from-emerald-50 to-white rounded-2xl p-5 border-2 border-emerald-300 border-b-emerald-500 shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-2xl flex items-center justify-center shrink-0 shadow">
+                                ٤
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg sm:text-xl font-black text-slate-900">
+                                    إضافة المحتوى إلى المجموعة عن طريق اختيار إضافة الصفحة الحالية <span class="inline-block bg-emerald-100 text-emerald-900 font-sans px-2.5 py-0.5 rounded-lg text-base sm:text-lg" dir="ltr">Add current Page</span>
+                                </h4>
+                            </div>
+                            <span id="step-arrow-4" class="text-emerald-500 text-2xl font-black transition-transform">🔽</span>
+                        </div>
+                        <div id="step-detail-4" class="hidden mt-4 pt-3 border-t border-emerald-200 flex flex-col sm:flex-row items-center gap-4 text-slate-700 bg-emerald-50/60 p-4 rounded-xl">
+                            <div class="px-4 py-2 bg-emerald-600 text-white rounded-xl font-sans font-bold text-sm shrink-0 shadow">
+                                📄 + Add current page
+                            </div>
+                            <p class="font-bold text-sm sm:text-base leading-relaxed">
+                                إذا أعجبك موقع إلكتروني كامل وتريد حفظه في مجموعتك، فقط اضغط على <span class="font-sans font-bold text-emerald-700" dir="ltr">Add current page</span> ليتم حفظ رابط الصفحة وعنوانها فوراً!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 5 -->
+                    <div onclick="toggleStepCard(5)" id="step-card-5" class="kid-card cursor-pointer bg-gradient-to-l from-rose-50 to-white rounded-2xl p-5 border-2 border-rose-300 border-b-rose-500 shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white font-black text-2xl flex items-center justify-center shrink-0 shadow">
+                                ٥
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg sm:text-xl font-black text-slate-900">
+                                    تحديد النصوص أو الروابط أو الصور وسحبها إلى داخل المجموعة
+                                </h4>
+                            </div>
+                            <span id="step-arrow-5" class="text-rose-500 text-2xl font-black transition-transform">🔽</span>
+                        </div>
+                        <div id="step-detail-5" class="hidden mt-4 pt-3 border-t border-rose-200 flex flex-col sm:flex-row items-center gap-4 text-slate-700 bg-rose-50/60 p-4 rounded-xl">
+                            <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-rose-300 shrink-0 text-xl">
+                                <span>📝</span><span>🔗</span><span>🖼️</span><span>➡️</span><span>🗂️</span>
+                            </div>
+                            <p class="font-bold text-sm sm:text-base leading-relaxed">
+                                يمكنك أيضاً تحديد فقرة نصية أو صورة جميلة أو رابط من داخل الصفحة، ثم سحبها بالفأرة وإفلاتها داخل إطار مجموعتك!
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- المحطة الثالثة: المحاكي التفاعلي العملي (جرب بنفسك!) -->
+        <!-- ========================================================= -->
+        <section id="station-simulator" class="scroll-mt-24">
+            <div class="bg-gradient-to-b from-slate-800 to-slate-950 rounded-3xl p-5 sm:p-8 text-white shadow-2xl border-b-8 border-sky-500">
+                
+                <!-- رأس المحاكي -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-700 pb-5 mb-6">
+                    <div class="flex items-center gap-3 text-center sm:text-right">
+                        <span class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-900 flex items-center justify-center text-3xl shadow-lg shrink-0">
+                            🎮
+                        </span>
+                        <div>
+                            <span class="text-xs font-extrabold bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full">المحطة الثالثة: التدريب العملي</span>
+                            <h3 class="text-2xl sm:text-3xl font-black mt-1 text-white">محاكي <span class="text-amber-300 font-sans" dir="ltr">Microsoft Edge</span> التفاعلي</h3>
+                        </div>
+                    </div>
+
+                    <button onclick="resetSimulator()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer">
+                        <span>🔄</span>
+                        <span>إعادة المحاكاة من البداية</span>
+                    </button>
+                </div>
+
+                <!-- شريط التوجيه الذكي للطالب (يوضح الخطوة المطلوبة حالياً) -->
+                <div id="sim-guide-banner" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 rounded-2xl p-4 mb-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span id="sim-step-badge" class="bg-slate-900 text-amber-300 font-black px-3 py-1 rounded-xl text-sm shrink-0">
+                            الخطوة ١ من ٥
+                        </span>
+                        <p id="sim-guide-text" class="font-black text-base sm:text-lg">
+                            اضغط على أيقونة المجموعات (Collections) الموجودة في شريط أدوات المتصفح بالأسفل!
+                        </p>
+                    </div>
+                    <div class="flex gap-1.5" id="sim-progress-dots">
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-900"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-900/25"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-900/25"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-900/25"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-slate-900/25"></span>
+                    </div>
+                </div>
+
+                <!-- إطار نافذة المتصفح الافتراضي -->
+                <div class="bg-white text-slate-800 rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-600">
+                    
+                    <!-- شريط العنوان وأدوات المتصفح -->
+                    <div class="bg-slate-200 px-3 py-2.5 border-b border-slate-300 flex flex-wrap items-center justify-between gap-2">
+                        <!-- أزرار التحكم بالنافذة -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-amber-400"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                        </div>
+
+                        <!-- شريط عنوان الموقع -->
+                        <div class="flex-1 bg-white rounded-xl px-3 py-1.5 flex items-center gap-2 border border-slate-300 shadow-inner min-w-[180px]">
+                            <span class="text-emerald-600 text-sm">🔒</span>
+                            <span class="font-mono text-xs sm:text-sm text-slate-600 font-bold truncate" dir="ltr">
+                                https://www.space-kids.edu.eg/planets
+                            </span>
+                        </div>
+
+                        <!-- أيقونة المجموعات (Collections) في شريط الأدوات -->
+                        <button id="sim-collections-btn" onclick="simStep1OpenCollections()" title="Collections - المجموعات" class="relative px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 border-2 border-sky-500 text-sky-700 font-black text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer animate-pulse-ring transition">
+                            <svg viewBox="0 0 36 36" class="w-5 h-5">
+                                <rect x="6" y="8" width="18" height="22" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                                <rect x="12" y="5" width="18" height="22" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+                                <path d="M21 12V20M17 16H25" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                            <span class="font-sans" dir="ltr">Collections</span>
+                        </button>
+                    </div>
+
+                    <!-- جسم المتصفح (مقسم إلى: لوحة المجموعات الجانبية + صفحة الويب) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[380px]">
+                        
+                        <!-- اللوحة الجانبية للمجموعات (Collections Pane) -->
+                        <div id="sim-collections-pane" class="hidden lg:col-span-5 bg-slate-50 border-b lg:border-b-0 lg:border-l-2 border-slate-300 p-4 flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <!-- رأس اللوحة -->
+                                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                                    <span class="font-black text-slate-800 flex items-center gap-2">
+                                        <span>🗂️</span>
+                                        <span>المجموعات (<span class="font-sans text-sm" dir="ltr">Collections</span>)</span>
+                                    </span>
+                                    <span class="text-xs bg-sky-100 text-sky-800 font-bold px-2 py-0.5 rounded-md">Microsoft Edge</span>
+                                </div>
+
+                                <!-- مرحلة 2: زر بدء مجموعة جديدة -->
+                                <div id="sim-phase-start">
+                                    <button onclick="simStep2NewCollection()" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer animate-pulse-ring transition">
+                                        <span class="text-xl">+</span>
+                                        <span class="font-sans" dir="ltr">Start a New Collection</span>
+                                        <span class="text-xs font-cairo">(بدء مجموعة جديدة)</span>
+                                    </button>
+                                </div>
+
+                                <!-- مرحلة 3: إطار كتابة عنوان المجموعة -->
+                                <div id="sim-phase-title" class="hidden space-y-3 bg-white p-3.5 rounded-xl border-2 border-purple-400 shadow-sm animate-pop-in">
+                                    <label class="block text-xs font-black text-purple-800">
+                                        ✏️ اكتب عنوان مجموعتك داخل الإطار (أو اختر عنواناً جاهزاً):
+                                    </label>
+                                    <div class="flex gap-2">
+                                        <input id="sim-title-input" type="text" placeholder="مثال: رحلة إلى الفضاء..." class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 focus:border-purple-500 focus:outline-none font-bold text-sm">
+                                        <button onclick="simStep3ConfirmTitle()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-lg text-sm cursor-pointer">
+                                            حفظ
+                                        </button>
+                                    </div>
+                                    <!-- اقتراحات سريعة للأطفال لتسهيل الكتابة -->
+                                    <div class="flex flex-wrap gap-1.5 pt-1">
+                                        <button onclick="fillSuggestedTitle('بحث عن الفضاء والكواكب 🚀')" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-2.5 py-1 rounded-lg cursor-pointer">
+                                            + بحث عن الفضاء والكواكب 🚀
+                                        </button>
+                                        <button onclick="fillSuggestedTitle('موسوعة المجموعة الشمسية ☀️')" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-2.5 py-1 rounded-lg cursor-pointer">
+                                            + موسوعة المجموعة الشمسية ☀️
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- مرحلة 4 و 5: داخل المجموعة المفتوحة -->
+                                <div id="sim-phase-inside" class="hidden space-y-3 animate-pop-in">
+                                    <!-- عنوان المجموعة المحفوظ -->
+                                    <div class="bg-indigo-600 text-white px-3.5 py-2.5 rounded-xl flex items-center justify-between shadow-sm">
+                                        <span id="sim-saved-title" class="font-black text-sm sm:text-base truncate">📁 مجموعتي</span>
+                                        <span id="sim-items-badge" class="bg-amber-400 text-slate-900 font-black text-xs px-2 py-0.5 rounded-full">0 عناصر</span>
+                                    </div>
+
+                                    <!-- زر إضافة الصفحة الحالية -->
+                                    <button id="sim-add-page-btn" onclick="simStep4AddCurrentPage()" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer transition">
+                                        <span>📄 +</span>
+                                        <span class="font-sans" dir="ltr">Add current Page</span>
+                                        <span class="font-cairo">(إضافة الصفحة الحالية)</span>
+                                    </button>
+
+                                    <!-- منطقة السحب والإفلات / استقبال العناصر -->
+                                    <div id="sim-drop-zone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" class="min-h-[150px] bg-white rounded-xl border-2 border-dashed border-sky-400 p-3 space-y-2 transition-all">
+                                        <p id="sim-empty-hint" class="text-center text-xs font-bold text-slate-400 py-6">
+                                            المجموعة فارغة حالياً.. ابدأ بإضافة الصفحة الحالية أو اسحب العناصر من الصفحة هنا!
+                                        </p>
+                                        <!-- الحاوية التي ستظهر فيها البطاقات المضافة -->
+                                        <div id="sim-collected-items" class="space-y-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- محتوى صفحة الويب الافتراضية (موسوعة الفضاء للأطفال) -->
+                        <div id="sim-webpage-area" class="lg:col-span-12 p-5 sm:p-6 bg-gradient-to-br from-indigo-50 via-white to-sky-50 transition-all">
+                            <div class="max-w-2xl mx-auto space-y-4">
+                                <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-3xl">🪐</span>
+                                        <div>
+                                            <h4 class="font-black text-lg sm:text-xl text-indigo-950">موسوعة الفضاء للأطفال</h4>
+                                            <p class="text-xs font-bold text-slate-500">صفحة ويب تعليمية تفاعلية</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded-full">
+                                        محتوى الصفحة
+                                    </span>
+                                </div>
+
+                                <!-- عناصر قابلة للسحب أو النقر للإضافة في الخطوة 5 -->
+                                <p class="text-xs font-bold text-slate-600 bg-amber-100/80 border border-amber-300 px-3 py-2 rounded-xl">
+                                    💡 في الخطوة الخامسة: يمكنك <span class="text-amber-900 font-black">سحب</span> النص أو الصورة أو الرابط إلى داخل المجموعة، أو الضغط على زر <span class="text-blue-700 font-black">(+ أضف للمجموعة)</span>!
+                                </p>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <!-- عنصر 1: نص -->
+                                    <div draggable="true" ondragstart="handleDragStart(event, 'text')" class="bg-white p-3.5 rounded-2xl border-2 border-slate-200 hover:border-sky-400 shadow-sm flex flex-col justify-between gap-3 cursor-grab active:cursor-grabbing">
+                                        <div class="space-y-1">
+                                            <span class="text-xs font-black text-sky-600 bg-sky-50 px-2 py-0.5 rounded">📝 نص معلوماتي</span>
+                                            <p class="text-xs font-bold text-slate-700 leading-relaxed">
+                                                "يتكون النظام الشمسي من الشمس وثمانية كواكب تدور حولها في مدارات محددة."
+                                            </p>
+                                        </div>
+                                        <button onclick="addContentItem('text')" class="w-full py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 font-black rounded-lg text-xs cursor-pointer transition">
+                                            + أضف النص للمجموعة
+                                        </button>
+                                    </div>
+
+                                    <!-- عنصر 2: صورة -->
+                                    <div draggable="true" ondragstart="handleDragStart(event, 'image')" class="bg-white p-3.5 rounded-2xl border-2 border-slate-200 hover:border-amber-400 shadow-sm flex flex-col justify-between gap-3 cursor-grab active:cursor-grabbing">
+                                        <div class="space-y-1 text-center">
+                                            <span class="text-xs font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded block text-right">🖼️ صورة توضيحية</span>
+                                            <div class="py-2 bg-slate-900 rounded-xl flex items-center justify-center">
+                                                <!-- رسم SVG لكوكب زحل -->
+                                                <svg viewBox="0 0 80 50" class="w-16 h-10">
+                                                    <circle cx="40" cy="25" r="14" fill="#fbbf24"/>
+                                                    <ellipse cx="40" cy="25" rx="28" ry="7" fill="none" stroke="#38bdf8" stroke-width="3" transform="rotate(-15 40 25)"/>
+                                                </svg>
+                                            </div>
+                                            <p class="text-xs font-bold text-slate-600">صورة كوكب زحل وحلقاته</p>
+                                        </div>
+                                        <button onclick="addContentItem('image')" class="w-full py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-black rounded-lg text-xs cursor-pointer transition">
+                                            + أضف الصورة للمجموعة
+                                        </button>
+                                    </div>
+
+                                    <!-- عنصر 3: رابط -->
+                                    <div draggable="true" ondragstart="handleDragStart(event, 'link')" class="bg-white p-3.5 rounded-2xl border-2 border-slate-200 hover:border-purple-400 shadow-sm flex flex-col justify-between gap-3 cursor-grab active:cursor-grabbing">
+                                        <div class="space-y-1">
+                                            <span class="text-xs font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded">🔗 رابط مفيد</span>
+                                            <p class="text-xs font-bold text-purple-700 underline pt-1">
+                                                رحلة تفاعلية لاستكشاف القمر ورواد الفضاء
+                                            </p>
+                                            <span class="block text-[10px] font-mono text-slate-400" dir="ltr">space-kids.edu.eg/moon</span>
+                                        </div>
+                                        <button onclick="addContentItem('link')" class="w-full py-1.5 bg-purple-100 hover:bg-purple-200 text-purple-900 font-black rounded-lg text-xs cursor-pointer transition">
+                                            + أضف الرابط للمجموعة
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- رسالة إتمام المحاكاة بنجاح (تظهر عند تطبيق جميع الخطوات) -->
+                <div id="sim-completion-card" class="hidden mt-6 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl p-5 shadow-xl border-2 border-emerald-300 animate-pop-in">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 text-center sm:text-right">
+                            <span class="text-5xl animate-bounce">🏆</span>
+                            <div>
+                                <h4 class="text-xl sm:text-2xl font-black text-amber-200">عمل رائع يا بطل الصف الخامس!</h4>
+                                <p class="text-sm sm:text-base font-bold text-white">
+                                    لقد طبّقت بنجاح جميع خطوات إنشاء مجموعة في <span class="font-sans" dir="ltr">Microsoft Edge</span> وأضفت إليها المحتوى بنجاح!
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="resetSimulator()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-black px-5 py-2.5 rounded-xl shadow shrink-0 cursor-pointer">
+                            تجربة مرة أخرى 🔄
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- تذييل ختامي ملخص للدرس -->
+        <footer class="bg-white rounded-3xl p-6 border-4 border-sky-200 shadow-md text-center space-y-2">
+            <div class="text-3xl">🌟</div>
+            <h4 class="text-xl font-black text-slate-800">ملخص ما تعلمناه اليوم</h4>
+            <p class="text-slate-600 font-bold text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                خاصية <span class="text-blue-600 font-black">المجموعات (Collections)</span> في متصفح <span class="text-sky-600 font-black">Microsoft Edge</span> تساعدنا في تنظيم أبحاثنا المدرسية وحفظ الصفحات والنصوص والصور والروابط في مكان واحد بكل سهولة!
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- أكواد JavaScript للتفاعل السلس والمحاكاة -->
+    <script>
+        // دالة لإصدار نغمة صوتية لطيفة عند التفاعل
+        function playTone(freq = 540) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.35, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+            } catch (e) {}
+        }
+
+        // 1. نسخ الرابط الرسمي
+        function copyOfficialLink() {
+            const url = "https://www.microsoft.com/en-us/edge/download";
+            const tempInput = document.createElement("input");
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            playTone(660);
+            const btnText = document.getElementById("copy-btn-text");
+            btnText.textContent = "تم النسخ! ✅";
+            setTimeout(() => {
+                btnText.textContent = "نسخ الرابط";
+            }, 2200);
+        }
+
+        // معاينة صفحة الرابط
+        function toggleLinkPreview() {
+            playTone(580);
+            const box = document.getElementById("link-preview-box");
+            box.classList.toggle("hidden");
+        }
+
+        // 2. التفاعل مع بطاقات الخطوات الخمس
+        function toggleStepCard(num) {
+            playTone(500 + num * 45);
+            const detail = document.getElementById(`step-detail-${num}`);
+            const arrow = document.getElementById(`step-arrow-${num}`);
+            const card = document.getElementById(`step-card-${num}`);
+
+            const isHidden = detail.classList.contains("hidden");
+            detail.classList.toggle("hidden");
+
+            if (isHidden) {
+                arrow.style.transform = "rotate(180deg)";
+                card.classList.add("ring-4", "ring-emerald-300");
+            } else {
+                arrow.style.transform = "rotate(0deg)";
+                card.classList.remove("ring-4", "ring-emerald-300");
+            }
+        }
+
+        // =========================================================
+        // 3. منطق محاكي Microsoft Edge التفاعلي (الخطوات 1 إلى 5)
+        // =========================================================
+        let currentSimStep = 1;
+        let collectedCount = 0;
+        let addedTypes = new Set();
+
+        function updateGuideBanner(step, text) {
+            currentSimStep = step;
+            document.getElementById("sim-step-badge").textContent = step <= 5 ? `الخطوة ${step} من ٥` : "مكتمل 🎉";
+            document.getElementById("sim-guide-text").textContent = text;
+
+            // تحديث نقاط التقدم
+            const dotsContainer = document.getElementById("sim-progress-dots");
+            dotsContainer.innerHTML = "";
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.createElement("span");
+                dot.className = `w-3.5 h-3.5 rounded-full transition-all ${i <= step ? "bg-slate-900 scale-110" : "bg-slate-900/25"}`;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        // الخطوة 1: فتح لوحة المجموعات من شريط الأدوات
+        function simStep1OpenCollections() {
+            const pane = document.getElementById("sim-collections-pane");
+            const webpage = document.getElementById("sim-webpage-area");
+            const btn = document.getElementById("sim-collections-btn");
+
+            if (pane.classList.contains("hidden")) {
+                playTone(560);
+                pane.classList.remove("hidden");
+                webpage.classList.remove("lg:col-span-12");
+                webpage.classList.add("lg:col-span-7");
+                btn.classList.remove("animate-pulse-ring");
+                btn.classList.add("bg-sky-600", "text-white");
+
+                if (currentSimStep === 1) {
+                    updateGuideBanner(2, "ممتاز! الآن اضغط على زر (Start a New Collection) لبدء مجموعة جديدة.");
+                }
+            }
+        }
+
+        // الخطوة 2: الضغط على بدء مجموعة جديدة
+        function simStep2NewCollection() {
+            playTone(620);
+            document.getElementById("sim-phase-start").classList.add("hidden");
+            document.getElementById("sim-phase-title").classList.remove("hidden");
+            document.getElementById("sim-title-input").focus();
+
+            updateGuideBanner(3, "رائع! اكتب عنوان مجموعتك داخل الإطار ثم اضغط على زر (حفظ).");
+        }
+
+        // تعبئة عنوان مقترح بسهولة للتلميذ
+        function fillSuggestedTitle(titleText) {
+            playTone(650);
+            document.getElementById("sim-title-input").value = titleText;
+        }
+
+        // الخطوة 3: تأكيد عنوان المجموعة
+        function simStep3ConfirmTitle() {
+            const input = document.getElementById("sim-title-input");
+            const titleVal = input.value.trim() || "بحث عن الفضاء والكواكب 🚀";
+
+            playTone(680);
+            document.getElementById("sim-phase-title").classList.add("hidden");
+            document.getElementById("sim-phase-inside").classList.remove("hidden");
+            document.getElementById("sim-saved-title").textContent = `📁 ${titleVal}`;
+            document.getElementById("sim-add-page-btn").classList.add("animate-pulse-ring");
+
+            updateGuideBanner(4, "أحسنت! الآن اضغط على زر (Add current Page) لإضافة الصفحة الحالية إلى مجموعتك.");
+        }
+
+        // الخطوة 4: إضافة الصفحة الحالية
+        function simStep4AddCurrentPage() {
+            if (addedTypes.has("page")) return;
+
+            playTone(740);
+            addedTypes.add("page");
+            document.getElementById("sim-add-page-btn").classList.remove("animate-pulse-ring");
+            document.getElementById("sim-add-page-btn").classList.add("opacity-75");
+
+            appendCollectedCard(
+                "📄 صفحة ويب محفوظة",
+                "موسوعة الفضاء للأطفال - space-kids.edu.eg",
+                "bg-emerald-50 border-emerald-300 text-emerald-900"
+            );
+
+            updateGuideBanner(5, "ممتاز! أخيراً اسحب نصاً أو صورة أو رابطاً من الصفحة إلى المجموعة (أو اضغط + أضف للمجموعة).");
+        }
+
+        // الخطوة 5: إضافة محتوى (نص / صورة / رابط) بالسحب أو النقر
+        function addContentItem(type) {
+            // التأكد من أن المجموعة مفتوحة وجاهزة لاستقبال العناصر
+            if (currentSimStep < 3) {
+                if (currentSimStep === 1) simStep1OpenCollections();
+                if (currentSimStep === 2) simStep2NewCollection();
+                return;
+            }
+            if (currentSimStep === 3) {
+                simStep3ConfirmTitle();
+            }
+
+            if (addedTypes.has(type)) return;
+            addedTypes.add(type);
+            playTone(800);
+
+            if (type === "text") {
+                appendCollectedCard(
+                    "📝 نص مقتبس",
+                    "يتكون النظام الشمسي من الشمس وثمانية كواكب...",
+                    "bg-sky-50 border-sky-300 text-sky-900"
+                );
+            } else if (type === "image") {
+                appendCollectedCard(
+                    "🖼️ صورة محفوظة",
+                    "صورة كوكب زحل وحلقاته المضيئة",
+                    "bg-amber-50 border-amber-300 text-amber-900"
+                );
+            } else if (type === "link") {
+                appendCollectedCard(
+                    "🔗 رابط محفوظ",
+                    "رحلة تفاعلية لاستكشاف القمر ورواد الفضاء",
+                    "bg-purple-50 border-purple-300 text-purple-900"
+                );
+            }
+
+            // إظهار رسالة الإنجاز عند إتمام الخطوة 5
+            if (currentSimStep >= 4) {
+                updateGuideBanner(6, "🎉 تهانينا! لقد أكملت جميع خطوات إنشاء المجموعة وإضافة المحتوى بنجاح!");
+                document.getElementById("sim-completion-card").classList.remove("hidden");
+            }
+        }
+
+        // إضافة بطاقة مرئية داخل صندوق المجموعة
+        function appendCollectedCard(badgeText, descText, styleClasses) {
+            const emptyHint = document.getElementById("sim-empty-hint");
+            if (emptyHint) emptyHint.classList.add("hidden");
+
+            const container = document.getElementById("sim-collected-items");
+            const card = document.createElement("div");
+            card.className = `p-2.5 rounded-xl border-2 shadow-sm animate-pop-in ${styleClasses}`;
+            card.innerHTML = `
+                <div class="text-[11px] font-black">${badgeText}</div>
+                <div class="text-xs font-bold mt-0.5 truncate">${descText}</div>
+            `;
+            container.prepend(card);
+
+            collectedCount++;
+            document.getElementById("sim-items-badge").textContent = `${collectedCount} عناصر`;
+        }
+
+        // دعم السحب والإفلات (Drag & Drop)
+        function handleDragStart(event, type) {
+            event.dataTransfer.setData("text/plain", type);
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            document.getElementById("sim-drop-zone").classList.add("drop-zone-active");
+        }
+
+        function handleDragLeave(event) {
+            document.getElementById("sim-drop-zone").classList.remove("drop-zone-active");
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            document.getElementById("sim-drop-zone").classList.remove("drop-zone-active");
+            const type = event.dataTransfer.getData("text/plain");
+            if (type) {
+                addContentItem(type);
+            }
+        }
+
+        // إعادة ضبط المحاكي من البداية
+        function resetSimulator() {
+            playTone(460);
+            currentSimStep = 1;
+            collectedCount = 0;
+            addedTypes.clear();
+
+            document.getElementById("sim-collections-pane").classList.add("hidden");
+            const webpage = document.getElementById("sim-webpage-area");
+            webpage.classList.remove("lg:col-span-7");
+            webpage.classList.add("lg:col-span-12");
+
+            const btn = document.getElementById("sim-collections-btn");
+            btn.classList.add("animate-pulse-ring");
+            btn.classList.remove("bg-sky-600", "text-white");
+
+            document.getElementById("sim-phase-start").classList.remove("hidden");
+            document.getElementById("sim-phase-title").classList.add("hidden");
+            document.getElementById("sim-phase-inside").classList.add("hidden");
+            document.getElementById("sim-title-input").value = "";
+
+            document.getElementById("sim-add-page-btn").classList.remove("opacity-75");
+            document.getElementById("sim-collected-items").innerHTML = "";
+            document.getElementById("sim-empty-hint").classList.remove("hidden");
+            document.getElementById("sim-items-badge").textContent = "0 عناصر";
+            document.getElementById("sim-completion-card").classList.add("hidden");
+
+            updateGuideBanner(1, "اضغط على أيقونة المجموعات (Collections) الموجودة في شريط أدوات المتصفح بالأسفل!");
+        }
+    </script>
+</body>
+</html>
